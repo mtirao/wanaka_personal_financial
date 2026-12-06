@@ -1,0 +1,15 @@
+# Same toolchain as wanaka_financial / wanaka_authentication / wanaka_profiles: system GHC only.
+resolver: lts-24.44
+compiler: ghc-9.10.3
+compiler-check: match-exact
+system-ghc: true      # use the ghcup-installed GHC on PATH
+install-ghc: false    # never let stack download its own GHC
+
+packages:
+- .
+
+extra-deps:
+  - rel8-1.8.0.0
+  - rel8-internal-1.8.0.0
+
+allow-newer: true

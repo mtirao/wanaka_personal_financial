@@ -1,0 +1,71 @@
+name: wanaka-personal-financial
+version: '0.1.0.0'
+category: Web
+synopsis: Wanaka personal finance backend (auth, profile, assets, debts, expenses, FX, net worth)
+license: BSD3
+
+source-dirs:
+- src
+- src/api
+- src/auth
+- src/controller
+- src/db
+- src/domain
+- src/dto
+
+default-extensions:
+- DataKinds
+- DeriveAnyClass
+- DeriveGeneric
+- DerivingStrategies
+- DuplicateRecordFields
+- LambdaCase
+- OverloadedRecordDot
+- OverloadedStrings
+- TypeOperators
+
+ghc-options:
+- -threaded
+- -O2
+- -rtsopts
+- -with-rtsopts=-N
+- -Wall
+- -Wno-name-shadowing
+- -Wno-unused-do-bind
+- -Wno-ambiguous-fields
+- -Wno-orphans
+
+dependencies:
+- base >=4.14.3.0
+- aeson
+- aeson-pretty
+- bytestring
+- configurator
+- containers
+- cookie
+- crypton
+- hasql
+- hasql-pool
+- hasql-transaction
+- http-api-data
+- http-media
+- http-types
+- insert-ordered-containers
+- lens
+- memory
+- openapi3
+- rel8
+- scientific
+- servant
+- servant-openapi3
+- servant-server
+- text
+- time
+- uuid
+- wai
+- wai-extra
+- warp
+
+executables:
+  wanaka-personal-financial-backend:
+    main: Main.hs

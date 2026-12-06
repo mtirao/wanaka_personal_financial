@@ -1,0 +1,2317 @@
+{
+    "components": {
+        "schemas": {
+            "AllocationTarget": {
+                "properties": {
+                    "alternativesPct": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "cashPct": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "equitiesPct": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "fixedIncomePct": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "equitiesPct",
+                    "fixedIncomePct",
+                    "alternativesPct",
+                    "cashPct"
+                ],
+                "type": "object"
+            },
+            "ApiError": {
+                "properties": {
+                    "errorCode": {
+                        "type": "string"
+                    },
+                    "errorDetails": {
+                        "additionalProperties": true,
+                        "nullable": true,
+                        "type": "object"
+                    },
+                    "errorMessage": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "errorCode",
+                    "errorMessage",
+                    "errorDetails"
+                ],
+                "type": "object"
+            },
+            "AssessmentRequest": {
+                "properties": {
+                    "capacity": {
+                        "$ref": "#/components/schemas/FinancialCapacity"
+                    },
+                    "tolerance": {
+                        "$ref": "#/components/schemas/RiskTolerance"
+                    }
+                },
+                "required": [
+                    "capacity",
+                    "tolerance"
+                ],
+                "type": "object"
+            },
+            "AssetDTO": {
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "currentValue": {
+                        "type": "number"
+                    },
+                    "currentValueDate": {
+                        "$ref": "#/components/schemas/Day"
+                    },
+                    "id": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/HoldingKind"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": "string"
+                    },
+                    "previousValue": {
+                        "type": "number"
+                    },
+                    "updatedAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    }
+                },
+                "required": [
+                    "id",
+                    "kind",
+                    "name",
+                    "category",
+                    "currency",
+                    "createdAt",
+                    "updatedAt",
+                    "currentValue",
+                    "currentValueDate"
+                ],
+                "type": "object"
+            },
+            "CategoryTotal": {
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/HoldingKind"
+                    },
+                    "value": {
+                        "format": "double",
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "kind",
+                    "category",
+                    "value",
+                    "count"
+                ],
+                "type": "object"
+            },
+            "CreateAssetRequest": {
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/HoldingKind"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "number"
+                    },
+                    "valuedAt": {
+                        "$ref": "#/components/schemas/Day"
+                    }
+                },
+                "required": [
+                    "kind",
+                    "name",
+                    "category",
+                    "currency",
+                    "value",
+                    "valuedAt"
+                ],
+                "type": "object"
+            },
+            "Day": {
+                "example": "2016-07-22",
+                "format": "date",
+                "type": "string"
+            },
+            "ExpenseDTO": {
+                "properties": {
+                    "amount": {
+                        "type": "number"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "date": {
+                        "$ref": "#/components/schemas/Day"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "updatedAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    }
+                },
+                "required": [
+                    "id",
+                    "date",
+                    "amount",
+                    "currency",
+                    "category",
+                    "createdAt",
+                    "updatedAt"
+                ],
+                "type": "object"
+            },
+            "ExpenseRequest": {
+                "properties": {
+                    "amount": {
+                        "type": "number"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "date": {
+                        "$ref": "#/components/schemas/Day"
+                    },
+                    "description": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "date",
+                    "amount",
+                    "currency",
+                    "category"
+                ],
+                "type": "object"
+            },
+            "ExperienceLevel": {
+                "enum": [
+                    "beginner",
+                    "intermediate",
+                    "advanced"
+                ],
+                "type": "string"
+            },
+            "FinancialCapacity": {
+                "properties": {
+                    "currency": {
+                        "type": "string"
+                    },
+                    "emergencyFundMonths": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "investableAmount": {
+                        "type": "number"
+                    },
+                    "monthlyContribution": {
+                        "type": "number"
+                    },
+                    "timeHorizonYears": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "timeHorizonYears",
+                    "emergencyFundMonths",
+                    "investableAmount",
+                    "monthlyContribution",
+                    "currency"
+                ],
+                "type": "object"
+            },
+            "FxInfo": {
+                "properties": {
+                    "asOf": {
+                        "$ref": "#/components/schemas/Day"
+                    },
+                    "source": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "asOf",
+                    "source"
+                ],
+                "type": "object"
+            },
+            "FxRates": {
+                "properties": {
+                    "asOf": {
+                        "$ref": "#/components/schemas/Day"
+                    },
+                    "base": {
+                        "type": "string"
+                    },
+                    "rates": {
+                        "additionalProperties": {
+                            "format": "double",
+                            "type": "number"
+                        },
+                        "type": "object"
+                    },
+                    "source": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "base",
+                    "asOf",
+                    "source",
+                    "rates"
+                ],
+                "type": "object"
+            },
+            "Health": {
+                "properties": {
+                    "status": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "status"
+                ],
+                "type": "object"
+            },
+            "HoldingKind": {
+                "enum": [
+                    "asset",
+                    "liability"
+                ],
+                "type": "string"
+            },
+            "InvestorProfileDTO": {
+                "properties": {
+                    "capacity": {
+                        "$ref": "#/components/schemas/FinancialCapacity"
+                    },
+                    "capacityScore": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "createdAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    },
+                    "riskScore": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "riskTier": {
+                        "$ref": "#/components/schemas/RiskTier"
+                    },
+                    "targetAllocation": {
+                        "$ref": "#/components/schemas/AllocationTarget"
+                    },
+                    "tolerance": {
+                        "$ref": "#/components/schemas/RiskTolerance"
+                    },
+                    "toleranceScore": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "updatedAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    }
+                },
+                "required": [
+                    "capacity",
+                    "tolerance",
+                    "capacityScore",
+                    "toleranceScore",
+                    "riskScore",
+                    "riskTier",
+                    "targetAllocation",
+                    "createdAt",
+                    "updatedAt"
+                ],
+                "type": "object"
+            },
+            "LoginRequest": {
+                "properties": {
+                    "email": {
+                        "type": "string"
+                    },
+                    "password": {
+                        "type": "string"
+                    },
+                    "rememberMe": {
+                        "type": "boolean"
+                    },
+                    "username": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "password"
+                ],
+                "type": "object"
+            },
+            "LogoutResponse": {
+                "properties": {
+                    "ok": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "ok"
+                ],
+                "type": "object"
+            },
+            "MarketDropReaction": {
+                "enum": [
+                    "sell_everything",
+                    "sell_some",
+                    "hold",
+                    "buy_more"
+                ],
+                "type": "string"
+            },
+            "NetWorthPoint": {
+                "properties": {
+                    "assets": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "date": {
+                        "$ref": "#/components/schemas/Day"
+                    },
+                    "liabilities": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "netWorth": {
+                        "format": "double",
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "date",
+                    "assets",
+                    "liabilities",
+                    "netWorth"
+                ],
+                "type": "object"
+            },
+            "NetWorthSummary": {
+                "properties": {
+                    "asOf": {
+                        "$ref": "#/components/schemas/Day"
+                    },
+                    "assetCount": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "byCategory": {
+                        "items": {
+                            "$ref": "#/components/schemas/CategoryTotal"
+                        },
+                        "type": "array"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "fx": {
+                        "$ref": "#/components/schemas/FxInfo"
+                    },
+                    "history": {
+                        "items": {
+                            "$ref": "#/components/schemas/NetWorthPoint"
+                        },
+                        "type": "array"
+                    },
+                    "liabilityCount": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "missingRates": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "netWorth": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "totalAssets": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "totalLiabilities": {
+                        "format": "double",
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "currency",
+                    "totalAssets",
+                    "totalLiabilities",
+                    "netWorth",
+                    "assetCount",
+                    "liabilityCount",
+                    "byCategory",
+                    "history",
+                    "missingRates",
+                    "fx"
+                ],
+                "type": "object"
+            },
+            "PatchAssetRequest": {
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PatchExpenseRequest": {
+                "properties": {
+                    "amount": {
+                        "type": "number"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "date": {
+                        "$ref": "#/components/schemas/Day"
+                    },
+                    "description": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PatchPreferencesRequest": {
+                "properties": {
+                    "baseCurrency": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PatchValuationRequest": {
+                "properties": {
+                    "note": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "number"
+                    },
+                    "valuedAt": {
+                        "$ref": "#/components/schemas/Day"
+                    }
+                },
+                "type": "object"
+            },
+            "Preferences": {
+                "properties": {
+                    "baseCurrency": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "baseCurrency"
+                ],
+                "type": "object"
+            },
+            "ProfileDTO": {
+                "properties": {
+                    "address": {
+                        "type": "string"
+                    },
+                    "cellphone": {
+                        "type": "string"
+                    },
+                    "city": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "firstname": {
+                        "type": "string"
+                    },
+                    "gender": {
+                        "type": "string"
+                    },
+                    "lastname": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "firstname",
+                    "lastname",
+                    "email",
+                    "cellphone",
+                    "phone",
+                    "gender",
+                    "address",
+                    "city"
+                ],
+                "type": "object"
+            },
+            "RiskTier": {
+                "enum": [
+                    "conservative",
+                    "moderate",
+                    "balanced",
+                    "growth",
+                    "aggressive"
+                ],
+                "type": "string"
+            },
+            "RiskTolerance": {
+                "properties": {
+                    "esgPreference": {
+                        "type": "boolean"
+                    },
+                    "experienceLevel": {
+                        "$ref": "#/components/schemas/ExperienceLevel"
+                    },
+                    "marketDropReaction": {
+                        "$ref": "#/components/schemas/MarketDropReaction"
+                    },
+                    "maxAcceptableLossPct": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "experienceLevel",
+                    "maxAcceptableLossPct",
+                    "marketDropReaction",
+                    "esgPreference"
+                ],
+                "type": "object"
+            },
+            "UTCTime": {
+                "example": "2016-07-22T00:00:00Z",
+                "format": "yyyy-mm-ddThh:MM:ssZ",
+                "type": "string"
+            },
+            "UUID": {
+                "example": "00000000-0000-0000-0000-000000000000",
+                "format": "uuid",
+                "type": "string"
+            },
+            "UpdateAssetRequest": {
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name",
+                    "category"
+                ],
+                "type": "object"
+            },
+            "UserDTO": {
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "username": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "username"
+                ],
+                "type": "object"
+            },
+            "UserResponse": {
+                "properties": {
+                    "user": {
+                        "$ref": "#/components/schemas/UserDTO"
+                    }
+                },
+                "required": [
+                    "user"
+                ],
+                "type": "object"
+            },
+            "ValuationDTO": {
+                "properties": {
+                    "assetId": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "createdAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    },
+                    "id": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "note": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "number"
+                    },
+                    "valuedAt": {
+                        "$ref": "#/components/schemas/Day"
+                    }
+                },
+                "required": [
+                    "id",
+                    "assetId",
+                    "value",
+                    "valuedAt",
+                    "createdAt"
+                ],
+                "type": "object"
+            },
+            "ValuationRequest": {
+                "properties": {
+                    "note": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "number"
+                    },
+                    "valuedAt": {
+                        "$ref": "#/components/schemas/Day"
+                    }
+                },
+                "required": [
+                    "value",
+                    "valuedAt"
+                ],
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "sessionCookie": {
+                "description": "httpOnly session cookie set by POST /api/auth/login",
+                "in": "cookie",
+                "name": "wanaka_session",
+                "type": "apiKey"
+            }
+        }
+    },
+    "info": {
+        "description": "Backend of the Personal Financial app: sign-in with a cookie session, profile, assets and debts with dated valuations, daily expenses, preferences, exchange rates, net worth and the investor profile (risk assessment). Data belongs to the signed-in user.",
+        "title": "Wanaka Personal Financial API",
+        "version": "0.1.0.0"
+    },
+    "openapi": "3.0.0",
+    "paths": {
+        "/api/assets": {
+            "get": {
+                "operationId": "listAssets",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "kind",
+                        "required": false,
+                        "schema": {
+                            "enum": [
+                                "asset",
+                                "liability"
+                            ],
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/AssetDTO"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `kind`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "List the user's assets and debts (optionally ?kind=asset|liability)"
+            },
+            "post": {
+                "operationId": "createAsset",
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateAssetRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AssetDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Create an asset or debt with its first valuation"
+            }
+        },
+        "/api/assets/{id}": {
+            "delete": {
+                "operationId": "deleteAsset",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": ""
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Delete an asset or debt and its valuations"
+            },
+            "get": {
+                "operationId": "getAsset",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AssetDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Get one asset or debt"
+            },
+            "patch": {
+                "operationId": "patchAsset",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchAssetRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AssetDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Change some of name, category and notes (notes: null clears)"
+            },
+            "put": {
+                "operationId": "updateAsset",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateAssetRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AssetDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Replace name, category and notes"
+            }
+        },
+        "/api/assets/{id}/valuations": {
+            "get": {
+                "operationId": "listValuations",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/ValuationDTO"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "List an item's valuations, newest first"
+            },
+            "post": {
+                "operationId": "createValuation",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ValuationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValuationDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Record a value on a date (one per date)"
+            }
+        },
+        "/api/assets/{id}/valuations/{valuationId}": {
+            "delete": {
+                "operationId": "deleteValuation",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "valuationId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": ""
+                    },
+                    "404": {
+                        "description": "`id` or `valuationId` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Delete a valuation (not the last one)"
+            },
+            "get": {
+                "operationId": "getValuation",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "valuationId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValuationDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "description": "`id` or `valuationId` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Get one valuation"
+            },
+            "patch": {
+                "operationId": "patchValuation",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "valuationId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchValuationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValuationDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "404": {
+                        "description": "`id` or `valuationId` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Change some of value, date and note (note: null clears)"
+            },
+            "put": {
+                "operationId": "updateValuation",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "valuationId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ValuationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValuationDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "404": {
+                        "description": "`id` or `valuationId` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Replace a valuation's value, date and note"
+            }
+        },
+        "/api/auth/login": {
+            "post": {
+                "operationId": "login",
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserResponse"
+                                }
+                            }
+                        },
+                        "description": "",
+                        "headers": {
+                            "Set-Cookie": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "summary": "Sign in with username (or email) and password; sets the session cookie"
+            }
+        },
+        "/api/auth/logout": {
+            "post": {
+                "operationId": "logout",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Cookie",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LogoutResponse"
+                                }
+                            }
+                        },
+                        "description": "",
+                        "headers": {
+                            "Set-Cookie": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid `Cookie`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "summary": "End the session and clear the cookie"
+            }
+        },
+        "/api/auth/me": {
+            "get": {
+                "operationId": "me",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "The signed-in user"
+            }
+        },
+        "/api/expenses": {
+            "get": {
+                "operationId": "listExpenses",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "from",
+                        "required": false,
+                        "schema": {
+                            "format": "date",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "to",
+                        "required": false,
+                        "schema": {
+                            "format": "date",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/ExpenseDTO"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `to` or `from`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "List the user's expenses, newest first (optional ?from=&to=)"
+            },
+            "post": {
+                "operationId": "createExpense",
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ExpenseRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExpenseDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Record an expense"
+            }
+        },
+        "/api/expenses/{id}": {
+            "delete": {
+                "operationId": "deleteExpense",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": ""
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Delete an expense"
+            },
+            "get": {
+                "operationId": "getExpense",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExpenseDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Get one expense"
+            },
+            "patch": {
+                "operationId": "patchExpense",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchExpenseRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExpenseDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Change some fields of an expense (description: null clears)"
+            },
+            "put": {
+                "operationId": "updateExpense",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ExpenseRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExpenseDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Replace an expense"
+            }
+        },
+        "/api/fx/rates": {
+            "get": {
+                "operationId": "getFxRates",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "base",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FxRates"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `base`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Sample exchange rates re-based to ?base= (default USD)"
+            }
+        },
+        "/api/health": {
+            "get": {
+                "operationId": "health",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Health"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "summary": "Liveness check"
+            }
+        },
+        "/api/investor-profile": {
+            "get": {
+                "operationId": "getInvestorProfile",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InvestorProfileDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "The user's investor profile (404 until the first assessment)"
+            },
+            "put": {
+                "operationId": "assessInvestorProfile",
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AssessmentRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InvestorProfileDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Score a risk assessment and create or replace the investor profile"
+            }
+        },
+        "/api/net-worth": {
+            "get": {
+                "operationId": "getNetWorth",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "currency",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NetWorthSummary"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `currency`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Net-worth summary in ?currency= (default USD)"
+            }
+        },
+        "/api/preferences": {
+            "get": {
+                "operationId": "getPreferences",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Preferences"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "The user's preferences (defaults until saved)"
+            },
+            "patch": {
+                "operationId": "patchPreferences",
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchPreferencesRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Preferences"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Change some of the user's preferences"
+            },
+            "put": {
+                "operationId": "putPreferences",
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Preferences"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Preferences"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Replace the user's preferences"
+            }
+        },
+        "/api/profile": {
+            "get": {
+                "operationId": "getProfile",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfileDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "The signed-in user's profile (404 until created)"
+            },
+            "post": {
+                "operationId": "createProfile",
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProfileDTO"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Create the profile"
+            },
+            "put": {
+                "operationId": "updateProfile",
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProfileDTO"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Replace the profile"
+            }
+        },
+        "/api/valuations": {
+            "get": {
+                "operationId": "listAllValuations",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/ValuationDTO"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Every valuation of every item the user owns, newest first"
+            }
+        }
+    },
+    "servers": [
+        {
+            "url": "http://localhost:4000"
+        }
+    ]
+}

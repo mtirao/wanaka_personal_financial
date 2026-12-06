@@ -1,0 +1,6 @@
+.stack-work/
+dist-newstyle/
+*.cabal
+# local config holds the DB password
+application.conf
+.DS_Store

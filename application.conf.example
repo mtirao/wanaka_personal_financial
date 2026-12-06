@@ -1,0 +1,18 @@
+# Copy to application.conf (git-ignored) and fill in.
+database {
+  name = "wanaka_personal_financial"
+  user = "postgres-user"
+  password = ""
+  host = "localhost"
+  port = 5432
+}
+
+server {
+  port = 4000            # PORT env var overrides
+}
+
+session {
+  ttl_minutes = 60       # sign-in without "remember me": browser-session cookie, server-side expiry
+  remember_days = 30     # sign-in with "remember me": persistent cookie
+  secure_cookie = false  # true in production (HTTPS only)
+}
