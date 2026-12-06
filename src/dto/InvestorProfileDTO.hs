@@ -104,7 +104,7 @@ data FinancialCapacity = FinancialCapacity
     monthlyContribution :: Scientific, -- ^ >= 0, in 'currency'
     currency :: Text
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 -- | Subjective side: how much risk the user is willing to take.
 data RiskTolerance = RiskTolerance
@@ -113,7 +113,7 @@ data RiskTolerance = RiskTolerance
     marketDropReaction :: MarketDropReaction,
     esgPreference :: Bool
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 -- | Target split in whole percent; always sums to 100.
 data AllocationTarget = AllocationTarget
@@ -129,7 +129,7 @@ data AssessmentRequest = AssessmentRequest
   { capacity :: FinancialCapacity,
     tolerance :: RiskTolerance
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 data InvestorProfileDTO = InvestorProfileDTO
   { capacity :: FinancialCapacity,
@@ -140,9 +140,11 @@ data InvestorProfileDTO = InvestorProfileDTO
     riskTier :: RiskTier,
     targetAllocation :: AllocationTarget,
     createdAt :: UTCTime,
-    updatedAt :: UTCTime
+    updatedAt :: UTCTime, -- ^ last assessment
+    reviewDueAt :: UTCTime, -- ^ one year after updatedAt; reassess before then
+    reviewRequired :: Bool -- ^ reviewDueAt has passed: new information is refused (403) until reassessed
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 instance ToJSON FinancialCapacity where toJSON = genericToJSON jsonOptions
 

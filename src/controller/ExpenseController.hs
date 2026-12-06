@@ -6,6 +6,10 @@ module ExpenseController
     updateExpenseHandler,
     patchExpenseHandler,
     deleteExpenseHandler,
+    -- * Pure helpers (exported for unit tests)
+    toExpenseDTO,
+    fromRequest,
+    expenseChecks,
   )
 where
 
@@ -43,17 +47,20 @@ toExpenseDTO e =
       updatedAt = e.updatedAt
     }
 
+expenseChecks :: Day -> ExpenseRequest -> [Check]
+expenseChecks now req =
+  [ check (req.amount > 0 && req.amount <= 1e12) "amount" "Must be more than 0 and at most 1,000,000,000,000",
+    check (denominator (toRational req.amount * 100) == 1) "amount" "Use at most 2 decimal places",
+    currencyCode req.currency,
+    oneOf "category" expenseCategories req.category,
+    notFuture now "date" req.date,
+    optionalText "description" 120 req.description
+  ]
+
 validate :: ExpenseRequest -> Handler ()
 validate req = do
   now <- today
-  runChecks
-    [ check (req.amount > 0 && req.amount <= 1e12) "amount" "Must be more than 0 and at most 1,000,000,000,000",
-      check (denominator (toRational req.amount * 100) == 1) "amount" "Use at most 2 decimal places",
-      currencyCode req.currency,
-      oneOf "category" expenseCategories req.category,
-      notFuture now "date" req.date,
-      optionalText "description" 120 req.description
-    ]
+  runChecks (expenseChecks now req)
 
 listExpensesHandler :: Pool -> Text -> Maybe Day -> Maybe Day -> Handler [ExpenseDTO]
 listExpensesHandler pool owner from to =

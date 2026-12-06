@@ -358,6 +358,12 @@
                     "createdAt": {
                         "$ref": "#/components/schemas/UTCTime"
                     },
+                    "reviewDueAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    },
+                    "reviewRequired": {
+                        "type": "boolean"
+                    },
                     "riskScore": {
                         "maximum": 9223372036854775807,
                         "minimum": -9223372036854775808,
@@ -390,7 +396,9 @@
                     "riskTier",
                     "targetAllocation",
                     "createdAt",
-                    "updatedAt"
+                    "updatedAt",
+                    "reviewDueAt",
+                    "reviewRequired"
                 ],
                 "type": "object"
             },
@@ -879,7 +887,7 @@
                         "sessionCookie": []
                     }
                 ],
-                "summary": "Create an asset or debt with its first valuation"
+                "summary": "Create an asset or debt with its first valuation (403 without a current investor profile)"
             }
         },
         "/api/assets/{id}": {
@@ -1021,7 +1029,7 @@
                         "sessionCookie": []
                     }
                 ],
-                "summary": "Change some of name, category and notes (notes: null clears)"
+                "summary": "Change some of name, category and notes (notes: null clears) (403 without a current investor profile)"
             },
             "put": {
                 "operationId": "updateAsset",
@@ -1078,7 +1086,7 @@
                         "sessionCookie": []
                     }
                 ],
-                "summary": "Replace name, category and notes"
+                "summary": "Replace name, category and notes (403 without a current investor profile)"
             }
         },
         "/api/assets/{id}/valuations": {
@@ -1185,7 +1193,7 @@
                         "sessionCookie": []
                     }
                 ],
-                "summary": "Record a value on a date (one per date)"
+                "summary": "Record a value on a date (one per date) (403 without a current investor profile)"
             }
         },
         "/api/assets/{id}/valuations/{valuationId}": {
@@ -1354,7 +1362,7 @@
                         "sessionCookie": []
                     }
                 ],
-                "summary": "Change some of value, date and note (note: null clears)"
+                "summary": "Change some of value, date and note (note: null clears) (403 without a current investor profile)"
             },
             "put": {
                 "operationId": "updateValuation",
@@ -1420,7 +1428,7 @@
                         "sessionCookie": []
                     }
                 ],
-                "summary": "Replace a valuation's value, date and note"
+                "summary": "Replace a valuation's value, date and note (403 without a current investor profile)"
             }
         },
         "/api/auth/login": {
@@ -1650,7 +1658,7 @@
                         "sessionCookie": []
                     }
                 ],
-                "summary": "Record an expense"
+                "summary": "Record an expense (403 without a current investor profile)"
             }
         },
         "/api/expenses/{id}": {
@@ -1792,7 +1800,7 @@
                         "sessionCookie": []
                     }
                 ],
-                "summary": "Change some fields of an expense (description: null clears)"
+                "summary": "Change some fields of an expense (description: null clears) (403 without a current investor profile)"
             },
             "put": {
                 "operationId": "updateExpense",
@@ -1849,7 +1857,7 @@
                         "sessionCookie": []
                     }
                 ],
-                "summary": "Replace an expense"
+                "summary": "Replace an expense (403 without a current investor profile)"
             }
         },
         "/api/fx/rates": {
@@ -1956,7 +1964,7 @@
                         "sessionCookie": []
                     }
                 ],
-                "summary": "The user's investor profile (404 until the first assessment)"
+                "summary": "The user's investor profile (404 until the first assessment); reviewDueAt = a year after the last one"
             },
             "put": {
                 "operationId": "assessInvestorProfile",

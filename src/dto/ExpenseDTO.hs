@@ -27,7 +27,7 @@ data ExpenseDTO = ExpenseDTO
     createdAt :: UTCTime,
     updatedAt :: UTCTime
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 instance ToJSON ExpenseDTO where toJSON = genericToJSON jsonOptions
 
@@ -41,7 +41,7 @@ data ExpenseRequest = ExpenseRequest
     category :: Text,
     description :: Maybe Text
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 instance FromJSON ExpenseRequest where parseJSON = genericParseJSON jsonOptions
 
@@ -55,7 +55,7 @@ data PatchExpenseRequest = PatchExpenseRequest
     category :: Maybe Text,
     description :: Maybe (Maybe Text)
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 instance FromJSON PatchExpenseRequest where
   parseJSON = withObject "PatchExpenseRequest" $ \o ->

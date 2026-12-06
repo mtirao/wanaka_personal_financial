@@ -10,7 +10,7 @@ import JsonOptions (schemaOptions)
 
 -- | Response and PUT body (PUT replaces all preferences).
 newtype Preferences = Preferences {baseCurrency :: Text}
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 instance ToJSON Preferences where
   toJSON p = object ["baseCurrency" .= p.baseCurrency]
@@ -22,7 +22,7 @@ instance ToSchema Preferences where declareNamedSchema = genericDeclareNamedSche
 
 -- | PATCH body: only the fields present change.
 newtype PatchPreferencesRequest = PatchPreferencesRequest {baseCurrency :: Maybe Text}
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 instance FromJSON PatchPreferencesRequest where
   parseJSON = withObject "PatchPreferencesRequest" $ \o -> PatchPreferencesRequest <$> o .:? "baseCurrency"

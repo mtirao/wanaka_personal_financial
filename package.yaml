@@ -4,15 +4,6 @@ category: Web
 synopsis: Wanaka personal finance backend (auth, profile, assets, debts, expenses, FX, net worth)
 license: BSD3
 
-source-dirs:
-- src
-- src/api
-- src/auth
-- src/controller
-- src/db
-- src/domain
-- src/dto
-
 default-extensions:
 - DataKinds
 - DeriveAnyClass
@@ -25,10 +16,7 @@ default-extensions:
 - TypeOperators
 
 ghc-options:
-- -threaded
 - -O2
-- -rtsopts
-- -with-rtsopts=-N
 - -Wall
 - -Wno-name-shadowing
 - -Wno-unused-do-bind
@@ -69,3 +57,35 @@ dependencies:
 executables:
   wanaka-personal-financial-backend:
     main: Main.hs
+    source-dirs: app
+    ghc-options:
+    - -threaded
+    - -rtsopts
+    - -with-rtsopts=-N
+    dependencies:
+    - wanaka-personal-financial
+
+library:
+  source-dirs:
+  - src
+  - src/api
+  - src/auth
+  - src/controller
+  - src/db
+  - src/domain
+  - src/dto
+
+tests:
+  wanaka-personal-financial-test:
+    main: Spec.hs
+    source-dirs: test
+    ghc-options:
+    - -threaded
+    - -rtsopts
+    - -with-rtsopts=-N
+    dependencies:
+    - wanaka-personal-financial
+    - hspec
+    - QuickCheck
+    build-tools:
+    - hspec-discover:hspec-discover

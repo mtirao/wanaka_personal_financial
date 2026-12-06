@@ -103,7 +103,7 @@ type NetWorthAPI = QueryParam "currency" Text :> Get '[JSON] NetWorthSummary
 type HealthAPI = Get '[JSON] Health
 
 newtype Health = Health {status :: Text}
-  deriving stock (Generic)
+  deriving stock (Eq, Show, Generic)
   deriving anyclass (ToJSON, ToSchema)
 
 type API =

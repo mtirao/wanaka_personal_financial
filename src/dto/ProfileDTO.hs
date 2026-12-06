@@ -19,7 +19,7 @@ data ProfileDTO = ProfileDTO
     address :: Text,
     city :: Text
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 lowercase :: Options
 lowercase = defaultOptions {fieldLabelModifier = fmap Char.toLower}

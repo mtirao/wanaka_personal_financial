@@ -80,7 +80,7 @@ data AssetDTO = AssetDTO
     currentValueDate :: Day,
     previousValue :: Maybe Scientific
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 instance ToJSON AssetDTO where toJSON = genericToJSON jsonOptions
 
@@ -96,7 +96,7 @@ data CreateAssetRequest = CreateAssetRequest
     value :: Scientific,
     valuedAt :: Day
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 instance FromJSON CreateAssetRequest where parseJSON = genericParseJSON jsonOptions
 
@@ -108,7 +108,7 @@ data UpdateAssetRequest = UpdateAssetRequest
     category :: Text,
     notes :: Maybe Text
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 instance FromJSON UpdateAssetRequest where parseJSON = genericParseJSON jsonOptions
 
@@ -121,7 +121,7 @@ data PatchAssetRequest = PatchAssetRequest
     category :: Maybe Text,
     notes :: Maybe (Maybe Text)
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 instance FromJSON PatchAssetRequest where
   parseJSON = withObject "PatchAssetRequest" $ \o ->
@@ -137,7 +137,7 @@ data ValuationDTO = ValuationDTO
     note :: Maybe Text,
     createdAt :: UTCTime
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 instance ToJSON ValuationDTO where toJSON = genericToJSON jsonOptions
 
@@ -148,7 +148,7 @@ data ValuationRequest = ValuationRequest
     valuedAt :: Day,
     note :: Maybe Text
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 instance FromJSON ValuationRequest where parseJSON = genericParseJSON jsonOptions
 
@@ -160,7 +160,7 @@ data PatchValuationRequest = PatchValuationRequest
     valuedAt :: Maybe Day,
     note :: Maybe (Maybe Text)
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 instance FromJSON PatchValuationRequest where
   parseJSON = withObject "PatchValuationRequest" $ \o ->

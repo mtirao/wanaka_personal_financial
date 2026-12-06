@@ -24,7 +24,7 @@ data NetWorthSummary = NetWorthSummary
     missingRates :: [Text], -- ^ currencies without a rate; their items are left out
     fx :: FxInfo
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 data CategoryTotal = CategoryTotal
   { kind :: HoldingKind,
@@ -32,7 +32,7 @@ data CategoryTotal = CategoryTotal
     value :: Double,
     count :: Int
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 data NetWorthPoint = NetWorthPoint
   { date :: Day,
@@ -40,10 +40,10 @@ data NetWorthPoint = NetWorthPoint
     liabilities :: Double,
     netWorth :: Double
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 data FxInfo = FxInfo {asOf :: Day, source :: Text}
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 instance ToJSON NetWorthSummary where toJSON = genericToJSON jsonOptions
 

@@ -16,7 +16,7 @@ data LoginRequest = LoginRequest
     password :: Text,
     rememberMe :: Maybe Bool
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 instance FromJSON LoginRequest where
   parseJSON = withObject "LoginRequest" $ \o ->
@@ -26,7 +26,7 @@ instance ToSchema LoginRequest where declareNamedSchema = genericDeclareNamedSch
 
 -- | @key@ is serialized as @"id"@ (see JsonOptions).
 data UserDTO = UserDTO {key :: Text, username :: Text}
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 instance ToJSON UserDTO where
   toJSON u = object ["id" .= u.key, "username" .= u.username]
@@ -35,14 +35,14 @@ instance ToSchema UserDTO where declareNamedSchema = genericDeclareNamedSchema s
 
 -- | @{ user }@
 newtype UserResponse = UserResponse {user :: UserDTO}
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
   deriving anyclass (ToJSON)
 
 instance ToSchema UserResponse
 
 -- | @{ ok: true }@
 newtype LogoutResponse = LogoutResponse {ok :: Bool}
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
   deriving anyclass (ToJSON)
 
 instance ToSchema LogoutResponse

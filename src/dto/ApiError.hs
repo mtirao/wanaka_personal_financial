@@ -29,7 +29,7 @@ data ApiError = ApiError
     { errorCode    :: Text
     , errorMessage :: Text
     , errorDetails :: Maybe Value
-    } deriving (Show)
+    } deriving (Eq, Show)
 
 instance ToJSON ApiError where
     toJSON (ApiError c m d) = object

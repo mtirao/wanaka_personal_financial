@@ -17,7 +17,7 @@ data FxRates = FxRates
     source :: Text,
     rates :: Map Text Double
   }
-  deriving stock (Show, Generic)
+  deriving stock (Eq, Show, Generic)
 
 instance ToJSON FxRates where toJSON = genericToJSON jsonOptions
 

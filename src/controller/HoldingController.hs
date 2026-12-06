@@ -14,6 +14,13 @@ module HoldingController
     updateValuationHandler,
     patchValuationHandler,
     deleteValuationHandler,
+    -- * Pure helpers (exported for unit tests)
+    toAssetDTO,
+    toValuationDTO,
+    moneyChecks,
+    valuationChecks,
+    createAssetChecks,
+    updateAssetChecks,
   )
 where
 
@@ -94,6 +101,22 @@ valuationChecks :: Day -> Scientific -> Day -> Maybe Text -> [Check]
 valuationChecks now value valuedAt note =
   moneyChecks "value" value ++ [notFuture now "valuedAt" valuedAt, optionalText "note" 500 note]
 
+createAssetChecks :: Day -> CreateAssetRequest -> [Check]
+createAssetChecks now req =
+  [ requireText "name" 80 req.name,
+    oneOf "category" (categoriesFor req.kind) req.category,
+    currencyCode req.currency,
+    optionalText "notes" 500 req.notes
+  ]
+    ++ valuationChecks now req.value req.valuedAt Nothing
+
+updateAssetChecks :: HoldingKind -> UpdateAssetRequest -> [Check]
+updateAssetChecks kind req =
+  [ requireText "name" 80 req.name,
+    oneOf "category" (categoriesFor kind) req.category,
+    optionalText "notes" 500 req.notes
+  ]
+
 requireAsset :: Pool -> Text -> UUID -> Handler (Asset Result)
 requireAsset pool owner aid =
   runDb "ASSET" (findAsset owner aid pool) >>= \case
@@ -112,13 +135,7 @@ listAssetsHandler pool owner kindFilter = do
 createAssetHandler :: Pool -> Text -> CreateAssetRequest -> Handler AssetDTO
 createAssetHandler pool owner req = do
   now <- today
-  runChecks $
-    [ requireText "name" 80 req.name,
-      oneOf "category" (categoriesFor req.kind) req.category,
-      currencyCode req.currency,
-      optionalText "notes" 500 req.notes
-    ]
-      ++ valuationChecks now req.value req.valuedAt Nothing
+  runChecks (createAssetChecks now req)
   stamp <- liftIO getCurrentTime
   aid <- liftIO nextRandom
   vid <- liftIO nextRandom
@@ -155,11 +172,7 @@ updateAssetHandler :: Pool -> Text -> UUID -> UpdateAssetRequest -> Handler Asse
 updateAssetHandler pool owner aid req = do
   existing <- requireAsset pool owner aid
   let kind = fromMaybe KindAsset (kindFromText existing.kind)
-  runChecks
-    [ requireText "name" 80 req.name,
-      oneOf "category" (categoriesFor kind) req.category,
-      optionalText "notes" 500 req.notes
-    ]
+  runChecks (updateAssetChecks kind req)
   stamp <- liftIO getCurrentTime
   runDb "ASSET" (updateAsset owner aid (T.strip req.name) req.category (normalizeOptional req.notes) stamp pool) >>= \case
     [] -> assetNotFound
