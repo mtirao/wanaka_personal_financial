@@ -17,6 +17,7 @@ import HoldingDTO
 import InvestorProfileDTO
 import JsonOptions (renameKey)
 import NetWorthDTO
+import NudgeDTO
 import PreferencesDTO
 import ProfileDTO
 
@@ -196,13 +197,13 @@ spec = describe "DTOs and JSON contracts" $ do
                      "other"
                    ]
 
-    it "distinguishes absent vs null vs string for PatchExpenseRequest.description (.:!)" $ do
+    it "distinguishes absent vs null vs string for PatchExpenseRequest.description and spentTime (.:!)" $ do
       eitherDecode "{}"
-        `shouldBe` Right PatchExpenseRequest {date = Nothing, amount = Nothing, currency = Nothing, category = Nothing, description = Nothing}
-      eitherDecode "{\"description\":null}"
-        `shouldBe` Right PatchExpenseRequest {date = Nothing, amount = Nothing, currency = Nothing, category = Nothing, description = Just Nothing}
-      eitherDecode "{\"description\":\"Coffee\",\"amount\":4.5}"
-        `shouldBe` Right PatchExpenseRequest {date = Nothing, amount = Just 4.5, currency = Nothing, category = Nothing, description = Just (Just "Coffee")}
+        `shouldBe` Right PatchExpenseRequest {date = Nothing, spentTime = Nothing, amount = Nothing, currency = Nothing, category = Nothing, description = Nothing}
+      eitherDecode "{\"description\":null,\"spentTime\":null}"
+        `shouldBe` Right PatchExpenseRequest {date = Nothing, spentTime = Just Nothing, amount = Nothing, currency = Nothing, category = Nothing, description = Just Nothing}
+      eitherDecode "{\"description\":\"Coffee\",\"spentTime\":\"09:30\",\"amount\":4.5}"
+        `shouldBe` Right PatchExpenseRequest {date = Nothing, spentTime = Just (Just "09:30"), amount = Just 4.5, currency = Nothing, category = Nothing, description = Just (Just "Coffee")}
 
   describe "InvestorProfileDTO" $ do
     it "round-trips every ExperienceLevel, MarketDropReaction, and RiskTier via TextEnum and JSON" $ do
@@ -280,3 +281,33 @@ spec = describe "DTOs and JSON contracts" $ do
             "missingRates" .= ([] :: [String]),
             "fx" .= object ["asOf" .= day, "source" .= ("src" :: String)]
           ]
+
+  describe "NudgeDTO" $ do
+    it "parses UpsertNudgeGoalRequest with optional fields omitted or provided" $ do
+      eitherDecode "{\"goalName\":\"Trip\",\"targetAmount\":1000,\"currency\":\"USD\"}"
+        `shouldBe` Right
+          UpsertNudgeGoalRequest
+            { goalName = "Trip",
+              targetAmount = 1000,
+              currentAmount = Nothing,
+              currency = "USD",
+              targetCategories = Nothing,
+              notificationsEnabled = Nothing
+            }
+      eitherDecode
+        "{\"goalName\":\"Trip\",\"targetAmount\":1000,\"currentAmount\":250,\"currency\":\"EUR\",\"targetCategories\":[\"dining\",\"shopping\"],\"notificationsEnabled\":false}"
+        `shouldBe` Right
+          UpsertNudgeGoalRequest
+            { goalName = "Trip",
+              targetAmount = 1000,
+              currentAmount = Just 250,
+              currency = "EUR",
+              targetCategories = Just ["dining", "shopping"],
+              notificationsEnabled = Just False
+            }
+
+    it "parses ResolveNudgeRequest with and without actualSaved" $ do
+      eitherDecode "{\"outcome\":\"spent\"}"
+        `shouldBe` Right ResolveNudgeRequest {outcome = "spent", actualSaved = Nothing}
+      eitherDecode "{\"outcome\":\"avoided\",\"actualSaved\":35.5}"
+        `shouldBe` Right ResolveNudgeRequest {outcome = "avoided", actualSaved = Just 35.5}

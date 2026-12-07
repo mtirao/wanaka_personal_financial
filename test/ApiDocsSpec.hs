@@ -20,8 +20,10 @@ import FxDTO
 import HoldingDTO
 import InvestorProfileDTO
 import NetWorthDTO
+import qualified NudgeDTO as N
 import PreferencesDTO
 import ProfileDTO
+import qualified ShoppingDTO as S
 
 pathOps :: PathItem -> [Operation]
 pathOps pi = catMaybes [pi ^. get, pi ^. post, pi ^. put, pi ^. patch, pi ^. delete]
@@ -45,7 +47,7 @@ spec = describe "ApiDocs (OpenAPI 3 specification)" $ do
 
     it "assigns operationId, summary, and default ApiError response to every operation" $ do
       let allOps = concatMap pathOps (IOHM.elems (apiSpec ^. paths))
-      length allOps `shouldBe` 33
+      length allOps `shouldBe` 63
       mapM_
         ( \op -> do
             (op ^. operationId) `shouldSatisfy` isJust
@@ -72,7 +74,18 @@ spec = describe "ApiDocs (OpenAPI 3 specification)" $ do
               "/api/preferences",
               "/api/fx/rates",
               "/api/net-worth",
-              "/api/investor-profile"
+              "/api/investor-profile",
+              "/api/stores",
+              "/api/stores/{id}",
+              "/api/products",
+              "/api/products/{id}",
+              "/api/products/{id}/prices",
+              "/api/shopping-lists",
+              "/api/shopping-lists/{id}",
+              "/api/shopping-lists/{id}/complete",
+              "/api/shopping-lists/{id}/reopen",
+              "/api/shopping-lists/{id}/items",
+              "/api/shopping-lists/{id}/items/{itemId}"
             ]
       mapM_
         ( \p -> do
@@ -142,14 +155,32 @@ spec = describe "ApiDocs (OpenAPI 3 specification)" $ do
         ExpenseDTO
           { key = uid,
             date = day,
+            spentTime = Just "12:30",
             amount = 19.99,
             currency = "USD",
             category = "dining",
             description = Just "Lunch",
+            shoppingListId = Just uid,
             createdAt = ts,
             updatedAt = ts
           }
         `shouldBe` []
+
+    it "validates Shopping DTOs (Store, Product, ShoppingList, Item, PriceComparison)" $ do
+      let st = S.StoreDTO uid "Walmart" (Just "123 Main") (Just 40.7) (Just (-74.0)) ts ts
+          prod = S.ProductDTO uid "Apples" (Just "Local") (Just "Bulk") S.UnitKg ts ts
+          item = S.ShoppingListItemDTO uid uid prod S.UnitKg 1.5 (Just 4.0) (Just 6.0) True Nothing 0 ts ts
+          summ = S.ShoppingListSummaryDTO uid st (Just "Weekly") day "USD" "groceries" S.ListCompleted (Just uid) 1 1 6.0 ts ts (Just ts)
+          det = S.ShoppingListDetailDTO uid st (Just "Weekly") day "USD" "groceries" S.ListCompleted (Just uid) Nothing 1 1 6.0 [item] ts ts (Just ts)
+          obs = S.PriceObservationDTO uid day S.UnitKg 1.5 4.0 6.0 "USD" 4.0
+          sp = S.StorePriceSummaryDTO st 4.0 4.0 4.0 1 day S.UnitKg 4.0 "USD" [obs]
+          cmp = S.ProductPriceComparisonDTO prod "USD" "kg" (Just uid) [sp] [] (FxInfo day "sample")
+      validateToJSON st `shouldBe` []
+      validateToJSON prod `shouldBe` []
+      validateToJSON item `shouldBe` []
+      validateToJSON summ `shouldBe` []
+      validateToJSON det `shouldBe` []
+      validateToJSON cmp `shouldBe` []
 
     it "validates FxRates and NetWorthSummary" $ do
       validateToJSON (FxRates "USD" day "sample" (Map.fromList [("USD", 1.0), ("EUR", 0.92)])) `shouldBe` []
@@ -185,3 +216,19 @@ spec = describe "ApiDocs (OpenAPI 3 specification)" $ do
             reviewRequired = False
           }
         `shouldBe` []
+
+    it "validates Nudge DTOs (TriggerTime, RiskCluster, Goal, Prediction, Log, Stats, Dashboard)" $ do
+      let trig = N.NudgeTriggerTime "Friday" 19 30
+          cluster = N.RiskClusterDTO "Friday" "dining" 20 3 120.0 40.0 0.92
+          goal = N.NudgeGoalDTO "Trip to Japan" 3000.0 450.0 75.0 "USD" ["dining", "shopping"] True 15 ts ts
+          pred = N.NudgePredictionDTO uid ts "USD" 10 "Friday" "dining" 20 0.92 40.0 trig "Skip dining!" [cluster] []
+          nlog = N.NudgeLogDTO uid "Friday" "dining" 20 trig 0.92 "Skip dining!" 40.0 "USD" "pending" Nothing ts Nothing
+          stats = N.NudgeStatsDTO 1 1 0 0 0 0 75.0 "USD"
+          dash = N.NudgeDashboardDTO (Just goal) stats [nlog]
+      validateToJSON trig `shouldBe` []
+      validateToJSON cluster `shouldBe` []
+      validateToJSON goal `shouldBe` []
+      validateToJSON pred `shouldBe` []
+      validateToJSON nlog `shouldBe` []
+      validateToJSON stats `shouldBe` []
+      validateToJSON dash `shouldBe` []

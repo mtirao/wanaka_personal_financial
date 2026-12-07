@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # End-to-end curl test script exercising every backend endpoint of
-# wanaka-personal-financial-backend (all 34 routes across auth, profile,
-# preferences, investor-profile + 403 gate, assets/debts, valuations,
-# expenses, FX, net-worth, health, and OpenAPI).
+# wanaka-personal-financial-backend (auth, profile, preferences,
+# investor-profile + 403 gate, assets/debts, valuations, expenses + spentTime,
+# FX, net-worth, stores/products/shopping-lists, behavioral nudges, health, and OpenAPI).
 #
 # Modes:
 #   1. Self-contained (default): creates a throwaway PostgreSQL database,
@@ -537,8 +537,13 @@ req_auth "$COOKIE_JAR" POST "/api/expenses" \
 assert_error_code 422 "VALIDATION_FAILED" "POST /api/expenses rejects amount=0"
 
 req_auth "$COOKIE_JAR" POST "/api/expenses" \
-  '{"date":"2026-02-01","amount":45.50,"currency":"USD","category":"groceries","description":"Weekly market"}'
-assert_status 201 "POST /api/expenses creates expense #1"
+  '{"date":"2026-02-01","spentTime":"25:99","amount":10,"currency":"USD","category":"dining","description":null}'
+assert_error_code 422 "VALIDATION_FAILED" "POST /api/expenses rejects invalid spentTime"
+
+req_auth "$COOKIE_JAR" POST "/api/expenses" \
+  '{"date":"2026-02-01","spentTime":"19:45","amount":45.50,"currency":"USD","category":"groceries","description":"Weekly market"}'
+assert_status 201 "POST /api/expenses creates expense #1 with spentTime"
+assert_jq '.spentTime == "19:45"' "POST /api/expenses stores spentTime"
 EXP1_ID="$(jq -r '.id' "$BODY_FILE")"
 
 req_auth "$COOKIE_JAR" POST "/api/expenses" \
@@ -559,17 +564,17 @@ assert_status 200 "GET /api/expenses/{id}"
 assert_jq '.amount == 45.5 and .category == "groceries"' "GET /api/expenses/{id} returns expense"
 
 req_auth "$COOKIE_JAR" PUT "/api/expenses/${EXP1_ID}" \
-  '{"date":"2026-02-02","amount":50.00,"currency":"USD","category":"groceries","description":"Supermarket"}'
+  '{"date":"2026-02-02","spentTime":"18:30","amount":50.00,"currency":"USD","category":"groceries","description":"Supermarket"}'
 assert_status 200 "PUT /api/expenses/{id}"
-assert_jq '.date == "2026-02-02" and .amount == 50 and .description == "Supermarket"' "PUT replaces expense"
+assert_jq '.date == "2026-02-02" and .spentTime == "18:30" and .amount == 50 and .description == "Supermarket"' "PUT replaces expense including spentTime"
 
 req_auth "$COOKIE_JAR" PATCH "/api/expenses/${EXP1_ID}" '{"amount":55.25}'
-assert_status 200 "PATCH /api/expenses/{id} keeps description"
-assert_jq '.amount == 55.25 and .description == "Supermarket"' "PATCH preserves description"
+assert_status 200 "PATCH /api/expenses/{id} keeps description and spentTime"
+assert_jq '.amount == 55.25 and .description == "Supermarket" and .spentTime == "18:30"' "PATCH preserves description and spentTime"
 
-req_auth "$COOKIE_JAR" PATCH "/api/expenses/${EXP1_ID}" '{"description":null}'
-assert_status 200 "PATCH /api/expenses/{id} clears description"
-assert_jq '.amount == 55.25 and .description == null' "PATCH clears description with null"
+req_auth "$COOKIE_JAR" PATCH "/api/expenses/${EXP1_ID}" '{"description":null,"spentTime":null}'
+assert_status 200 "PATCH /api/expenses/{id} clears description and spentTime"
+assert_jq '.amount == 55.25 and .description == null and .spentTime == null' "PATCH clears description and spentTime with null"
 
 # ------------------------------------------------------------------ 9. FX & Net Worth
 
@@ -597,6 +602,211 @@ req_auth "$COOKIE_JAR" GET "/api/net-worth?currency=EUR"
 assert_status 200 "GET /api/net-worth?currency=EUR"
 assert_jq '.currency == "EUR" and .netWorth > 0 and .missingRates == ["ZZZ"]' "GET /api/net-worth converts to EUR"
 
+# ------------------------------------------------------------------ 9b. Stores, Products, Shopping Lists & Price Compare
+
+section "9b. Stores, Products, Shopping Lists & Price Compare"
+
+req_auth "$COOKIE_JAR" POST "/api/stores" \
+  '{"name":"Walmart","address":"100 Main St","latitude":40.7128,"longitude":-74.006}'
+assert_status 201 "POST /api/stores creates Walmart with address & coords"
+STORE_WAL_ID="$(jq -r '.id' "$BODY_FILE")"
+
+req_auth "$COOKIE_JAR" POST "/api/stores" \
+  '{"name":"Costco","address":"200 Oak Rd","latitude":null,"longitude":null}'
+assert_status 201 "POST /api/stores creates Costco (manual address only)"
+STORE_COS_ID="$(jq -r '.id' "$BODY_FILE")"
+
+req_auth "$COOKIE_JAR" GET "/api/stores"
+assert_status 200 "GET /api/stores"
+assert_jq 'length >= 2' "GET /api/stores returns saved stores"
+
+req_auth "$COOKIE_JAR" PATCH "/api/stores/${STORE_COS_ID}" '{"address":"205 Oak Rd"}'
+assert_status 200 "PATCH /api/stores/{id} updates address"
+assert_jq '.address == "205 Oak Rd"' "updated store address persisted"
+
+req_auth "$COOKIE_JAR" POST "/api/products" \
+  '{"name":"Honeycrisp Apples","brand":"Local Farm","presentation":"Bulk","defaultUnit":"kg"}'
+assert_status 201 "POST /api/products creates weight-based product"
+PROD_APPLE_ID="$(jq -r '.id' "$BODY_FILE")"
+
+req_auth "$COOKIE_JAR" POST "/api/products" \
+  '{"name":"Honeycrisp Apples","brand":"Local Farm","presentation":"Bulk","defaultUnit":"kg"}'
+assert_error_code 409 "PRODUCT_ALREADY_EXISTS" "POST duplicate product returns 409"
+
+req_auth "$COOKIE_JAR" POST "/api/products" \
+  '{"name":"Whole Milk","brand":"Kirkland","presentation":"1L carton","defaultUnit":"unit"}'
+assert_status 201 "POST /api/products creates unit-based product"
+PROD_MILK_ID="$(jq -r '.id' "$BODY_FILE")"
+
+req_auth "$COOKIE_JAR" GET "/api/products?q=apple"
+assert_status 200 "GET /api/products?q=apple"
+assert_jq --arg id "$PROD_APPLE_ID" 'length == 1 and .[0].id == $id' "product search matches substring"
+
+# Create shopping list at Walmart with initial items
+req_auth "$COOKIE_JAR" POST "/api/shopping-lists" \
+  "{\"storeId\":\"$STORE_WAL_ID\",\"title\":\"Weekly run\",\"shoppingDate\":\"2026-02-10\",\"currency\":\"USD\",\"category\":\"groceries\",\"notes\":null,\"items\":[{\"productId\":\"$PROD_APPLE_ID\",\"unit\":\"kg\",\"quantity\":2.0,\"unitPrice\":5.00,\"totalPrice\":null,\"purchased\":true,\"notes\":null}]}"
+assert_status 201 "POST /api/shopping-lists creates list with initial item"
+assert_jq '.status == "open" and .itemCount == 1 and .totalAmount == 10 and .items[0].totalPrice == 10' "list computes initial item totalPrice"
+LIST_WAL_ID="$(jq -r '.id' "$BODY_FILE")"
+ITEM_APPLE_ID="$(jq -r '.items[0].id' "$BODY_FILE")"
+
+# Add second item (Milk) and PATCH it with unitPrice
+req_auth "$COOKIE_JAR" POST "/api/shopping-lists/${LIST_WAL_ID}/items" \
+  "{\"productId\":\"$PROD_MILK_ID\",\"unit\":\"unit\",\"quantity\":2,\"unitPrice\":null,\"totalPrice\":null,\"purchased\":false,\"notes\":null}"
+assert_status 201 "POST /api/shopping-lists/{id}/items adds milk"
+ITEM_MILK_ID="$(jq -r '.id' "$BODY_FILE")"
+
+req_auth "$COOKIE_JAR" PATCH "/api/shopping-lists/${LIST_WAL_ID}/items/${ITEM_MILK_ID}" \
+  '{"unitPrice":3.50,"purchased":true}'
+assert_status 200 "PATCH shopping item sets unitPrice & purchased"
+assert_jq '.unitPrice == 3.5 and .totalPrice == 7 and .purchased == true' "PATCH recomputes totalPrice = 7.00"
+
+# Complete Walmart list -> auto-creates Expense of 17.00
+req_auth "$COOKIE_JAR" POST "/api/shopping-lists/${LIST_WAL_ID}/complete"
+assert_status 200 "POST /api/shopping-lists/{id}/complete"
+assert_jq '.status == "completed" and .totalAmount == 17 and .expenseId != null' 'completing list creates linked Expense ($17)'
+LINKED_EXP_ID="$(jq -r '.expenseId' "$BODY_FILE")"
+
+req_auth "$COOKIE_JAR" GET "/api/expenses/${LINKED_EXP_ID}"
+assert_status 200 "GET linked Expense"
+assert_jq --arg lid "$LIST_WAL_ID" '.amount == 17 and .category == "groceries" and .shoppingListId == $lid' \
+  "linked Expense matches shopping list total and back-references shoppingListId"
+
+# Second completed list at Costco (cheaper apples in grams: $0.004/g = $4.00/kg)
+req_auth "$COOKIE_JAR" POST "/api/shopping-lists" \
+  "{\"storeId\":\"$STORE_COS_ID\",\"title\":null,\"shoppingDate\":\"2026-02-12\",\"currency\":\"USD\",\"category\":\"groceries\",\"notes\":null,\"items\":[{\"productId\":\"$PROD_APPLE_ID\",\"unit\":\"g\",\"quantity\":500,\"unitPrice\":0.004,\"totalPrice\":2.00,\"purchased\":true,\"notes\":null}]}"
+assert_status 201 "POST /api/shopping-lists at Costco"
+LIST_COS_ID="$(jq -r '.id' "$BODY_FILE")"
+
+req_auth "$COOKIE_JAR" POST "/api/shopping-lists/${LIST_COS_ID}/complete"
+assert_status 200 "POST /api/shopping-lists/{id}/complete (Costco)"
+
+# Price comparison across stores (Costco $4/kg beats Walmart $5/kg)
+req_auth "$COOKIE_JAR" GET "/api/products/${PROD_APPLE_ID}/prices?currency=USD"
+assert_status 200 "GET /api/products/{id}/prices"
+assert_jq --arg cos "$STORE_COS_ID" '.normalizedUnit == "kg" and .cheapestStoreId == $cos and (.stores | length) == 2 and .stores[0].latestNormalizedPrice == 4 and .stores[1].latestNormalizedPrice == 5' \
+  'price comparison ranks Costco ($4/kg) cheaper than Walmart ($5/kg)'
+
+# Referenced store/product cannot be deleted (409 IN_USE)
+req_auth "$COOKIE_JAR" DELETE "/api/stores/${STORE_WAL_ID}"
+assert_error_code 409 "STORE_IN_USE" "DELETE referenced store returns 409 STORE_IN_USE"
+
+req_auth "$COOKIE_JAR" DELETE "/api/products/${PROD_APPLE_ID}"
+assert_error_code 409 "PRODUCT_IN_USE" "DELETE referenced product returns 409 PRODUCT_IN_USE"
+
+# Reopen & re-complete preserves same linked Expense
+req_auth "$COOKIE_JAR" POST "/api/shopping-lists/${LIST_WAL_ID}/reopen"
+assert_status 200 "POST /api/shopping-lists/{id}/reopen"
+assert_jq '.status == "open"' "reopened list has status=open"
+
+req_auth "$COOKIE_JAR" POST "/api/shopping-lists/${LIST_WAL_ID}/complete"
+assert_status 200 "POST /api/shopping-lists/{id}/complete (re-complete)"
+assert_jq --arg eid "$LINKED_EXP_ID" '.expenseId == $eid' "re-completing updates the same linked Expense"
+
+# Cleanup shopping lists (with deleteExpense=true) + stores + products
+req_auth "$COOKIE_JAR" DELETE "/api/shopping-lists/${LIST_WAL_ID}?deleteExpense=true"
+assert_status 204 "DELETE Walmart shopping list + linked expense"
+
+req_auth "$COOKIE_JAR" GET "/api/expenses/${LINKED_EXP_ID}"
+assert_error_code 404 "EXPENSE_NOT_FOUND" "linked expense deleted with deleteExpense=true"
+
+req_auth "$COOKIE_JAR" DELETE "/api/shopping-lists/${LIST_COS_ID}?deleteExpense=true"
+assert_status 204 "DELETE Costco shopping list + linked expense"
+
+req_auth "$COOKIE_JAR" DELETE "/api/products/${PROD_APPLE_ID}"
+assert_status 204 "DELETE unreferenced product (apples)"
+
+req_auth "$COOKIE_JAR" DELETE "/api/products/${PROD_MILK_ID}"
+assert_status 204 "DELETE unreferenced product (milk)"
+
+req_auth "$COOKIE_JAR" DELETE "/api/stores/${STORE_WAL_ID}"
+assert_status 204 "DELETE unreferenced store (Walmart)"
+
+req_auth "$COOKIE_JAR" DELETE "/api/stores/${STORE_COS_ID}"
+assert_status 204 "DELETE unreferenced store (Costco)"
+
+# ------------------------------------------------------------------ 9c. Behavioral Nudges & North Star Savings Goal
+
+section "9c. Behavioral Nudges & Savings Goal (/api/nudges)"
+
+days_ago() {
+  date -u -v-"$1"d '+%Y-%m-%d' 2>/dev/null || date -u -d "$1 days ago" '+%Y-%m-%d'
+}
+dow_days_ago() {
+  date -u -v-"$1"d '+%u' 2>/dev/null || date -u -d "$1 days ago" '+%u'
+}
+
+req_auth "$COOKIE_JAR" GET "/api/nudges"
+assert_status 200 "GET /api/nudges (initial empty dashboard)"
+assert_jq '.goal == null and .stats.totalNudges == 0 and (.recentNudges | length) == 0' \
+  "initial nudges dashboard has no goal and 0 nudges"
+
+req_auth "$COOKIE_JAR" POST "/api/nudges/analyze?tzOffsetMinutes=0&lookbackDays=90"
+assert_error_code 422 "INSUFFICIENT_EXPENSE_DATA" "POST /api/nudges/analyze rejects <5 recent expenses"
+
+req_auth "$COOKIE_JAR" PUT "/api/nudges/goal" \
+  '{"goalName":"   ","targetAmount":0,"currency":"us","targetCategories":["bogus"]}'
+assert_error_code 422 "VALIDATION_FAILED" "PUT /api/nudges/goal validates fields"
+
+req_auth "$COOKIE_JAR" PUT "/api/nudges/goal" \
+  '{"goalName":"Trip to Japan","targetAmount":3000.00,"currentAmount":450.00,"currency":"USD","targetCategories":["dining","shopping","entertainment"],"notificationsEnabled":true}'
+assert_status 200 "PUT /api/nudges/goal creates North Star savings goal"
+assert_jq '.goalName == "Trip to Japan" and .targetAmount == 3000 and .currentAmount == 450 and .progressPct == 15 and .rescuedCashTotal == 0' \
+  "created savings goal computes progressPct=15"
+
+# Find the most recent Friday (1..7 days ago) so all 5 expenses stay inside the last 90 days
+FRI_OFFSET=1
+while [ "$(dow_days_ago "$FRI_OFFSET")" != "5" ]; do
+  FRI_OFFSET=$((FRI_OFFSET + 1))
+done
+N_FRI1="$(days_ago "$FRI_OFFSET")"
+N_FRI2="$(days_ago $((FRI_OFFSET + 7)))"
+N_FRI3="$(days_ago $((FRI_OFFSET + 14)))"
+N_TUE="$(days_ago $((FRI_OFFSET + 3)))"
+N_MON="$(days_ago $((FRI_OFFSET + 4)))"
+
+NUDGE_EXP_IDS=()
+for payload in \
+  "{\"date\":\"$N_FRI1\",\"spentTime\":\"20:15\",\"amount\":40.00,\"currency\":\"USD\",\"category\":\"dining\",\"description\":\"Friday dinner 1\"}" \
+  "{\"date\":\"$N_FRI2\",\"spentTime\":\"20:45\",\"amount\":50.00,\"currency\":\"USD\",\"category\":\"dining\",\"description\":\"Friday dinner 2\"}" \
+  "{\"date\":\"$N_FRI3\",\"spentTime\":\"20:10\",\"amount\":30.00,\"currency\":\"USD\",\"category\":\"dining\",\"description\":\"Friday dinner 3\"}" \
+  "{\"date\":\"$N_TUE\",\"spentTime\":\"15:00\",\"amount\":150.00,\"currency\":\"USD\",\"category\":\"shopping\",\"description\":\"Jacket\"}" \
+  "{\"date\":\"$N_MON\",\"spentTime\":\"09:00\",\"amount\":200.00,\"currency\":\"USD\",\"category\":\"utilities\",\"description\":\"Electric bill\"}"
+do
+  req_auth "$COOKIE_JAR" POST "/api/expenses" "$payload"
+  assert_status 201 "POST /api/expenses (seed for nudge analysis)"
+  NUDGE_EXP_IDS+=("$(jq -r '.id' "$BODY_FILE")")
+done
+
+req_auth "$COOKIE_JAR" POST "/api/nudges/analyze?tzOffsetMinutes=0&lookbackDays=90"
+assert_status 200 "POST /api/nudges/analyze detects recurring Friday 20:00 dining window"
+assert_jq '.criticalDay == "Friday" and .criticalCategory == "dining" and .averageCriticalHour == 20 and .triggerTime.day == "Friday" and .triggerTime.hour == 19 and .triggerTime.minute == 30 and .estimatedSavings == 40 and (.suggestedMessage | contains("Trip to Japan")) and (.topClusters | length) == 2' \
+  'prediction returns Friday 19:30 trigger, $40 estimate, goal message, and topClusters'
+NUDGE_ID="$(jq -r '.loggedNudgeId' "$BODY_FILE")"
+
+req_auth "$COOKIE_JAR" GET "/api/nudges/history?limit=10"
+assert_status 200 "GET /api/nudges/history"
+assert_jq --arg id "$NUDGE_ID" 'length >= 1 and .[0].id == $id and .[0].outcome == "pending"' \
+  "history contains newly logged pending nudge"
+
+req_auth "$COOKIE_JAR" POST "/api/nudges/${NUDGE_ID}/resolve" '{"outcome":"avoided","actualSaved":45.00}'
+assert_status 200 'POST /api/nudges/{id}/resolve (avoided +$45)'
+assert_jq '.outcome == "avoided" and .actualSaved == 45 and .resolvedAt != null' \
+  "resolved nudge records outcome=avoided and actualSaved=45"
+
+req_auth "$COOKIE_JAR" POST "/api/nudges/${NUDGE_ID}/resolve" '{"outcome":"dismissed"}'
+assert_error_code 409 "NUDGE_ALREADY_RESOLVED" "re-resolving nudge returns 409 NUDGE_ALREADY_RESOLVED"
+
+req_auth "$COOKIE_JAR" GET "/api/nudges"
+assert_status 200 "GET /api/nudges after resolving nudge"
+assert_jq '.goal.currentAmount == 495 and .goal.rescuedCashTotal == 45 and .stats.avoidedCount == 1 and .stats.avoidanceRatePct == 100 and .stats.rescuedCashTotal == 45' \
+  "avoided nudge atomically credits rescuedCashTotal and goal currentAmount"
+
+for neid in "${NUDGE_EXP_IDS[@]}"; do
+  req_auth "$COOKIE_JAR" DELETE "/api/expenses/${neid}"
+  assert_status 204 "DELETE temporary nudge seed expense"
+done
+
 # ------------------------------------------------------------------ 10. Owner Isolation & Expired Profile Gate
 
 if [ "$SELF_CONTAINED" = "1" ]; then
@@ -620,6 +830,13 @@ if [ "$SELF_CONTAINED" = "1" ]; then
 
   req_auth "$COOKIE_JAR_BOB" GET "/api/investor-profile"
   assert_error_code 404 "INVESTOR_PROFILE_NOT_FOUND" "bob GET investor-profile -> 404 (not alice's)"
+
+  req_auth "$COOKIE_JAR_BOB" GET "/api/nudges"
+  assert_status 200 "bob GET /api/nudges"
+  assert_jq '.goal == null and (.recentNudges | length) == 0' "bob does not see alice's nudge goal or history"
+
+  req_auth "$COOKIE_JAR_BOB" POST "/api/nudges/${NUDGE_ID}/resolve" '{"outcome":"dismissed"}'
+  assert_error_code 404 "NUDGE_NOT_FOUND" "bob resolve alice's nudge -> 404"
 
   section "11. Expired Investor Profile Gate (403 INVESTOR_PROFILE_EXPIRED)"
 
@@ -658,6 +875,14 @@ if [ "$SELF_CONTAINED" = "1" ]; then
 
   req_auth "$COOKIE_JAR" PATCH "/api/expenses/${EXP1_ID}" '{"amount":5}'
   assert_error_code 403 "INVESTOR_PROFILE_EXPIRED" "PATCH /api/expenses/{id} blocked when expired"
+
+  # Behavioral nudges stay ungated even when investor profile is expired
+  req_auth "$COOKIE_JAR" GET "/api/nudges"
+  assert_status 200 "GET /api/nudges stays ungated when investor profile is expired"
+
+  req_auth "$COOKIE_JAR" PUT "/api/nudges/goal" \
+    '{"goalName":"Trip to Japan","targetAmount":3000.00,"currentAmount":495.00,"currency":"USD","targetCategories":["dining","shopping","entertainment"],"notificationsEnabled":true}'
+  assert_status 200 "PUT /api/nudges/goal stays ungated when investor profile is expired"
 fi
 
 # ------------------------------------------------------------------ 12. Deletes (allowed even when expired)

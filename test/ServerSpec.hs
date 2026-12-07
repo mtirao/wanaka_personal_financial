@@ -13,10 +13,12 @@ import qualified Hasql.Pool.Config as PoolConfig
 import Network.HTTP.Types
 import Network.Wai (Application, Request (..), defaultRequest)
 import Network.Wai.Test (SRequest (..), SResponse (..), request, runSession, setPath, srequest)
+import System.Directory (createDirectoryIfMissing, getTemporaryDirectory, removePathForcibly)
+import System.FilePath ((</>))
 import Test.Hspec
 import Web.Cookie (SetCookie (..), parseSetCookie, sameSiteLax)
 
-import Server (appWithoutLogging)
+import Server (appWithStaticWithoutLogging, appWithoutLogging)
 import Session (SessionConfig (..))
 
 withLazyPool :: (P.Pool -> IO a) -> IO a
@@ -162,7 +164,12 @@ spec = around withLazyPool $ describe "Server WAI application" $ do
               "/api/valuations",
               "/api/fx/rates",
               "/api/net-worth",
-              "/api/investor-profile"
+              "/api/investor-profile",
+              "/api/stores",
+              "/api/products",
+              "/api/shopping-lists",
+              "/api/nudges",
+              "/api/nudges/history"
             ]
           expectedBody =
             Just
@@ -184,3 +191,65 @@ spec = around withLazyPool $ describe "Server WAI application" $ do
             decode (simpleBody rEmpty) `shouldBe` expectedBody
         )
         protectedPaths
+
+  describe "static SPA serving (when STATIC_DIR is configured)" $ do
+    let withStaticDir :: (FilePath -> IO a) -> IO a
+        withStaticDir = bracket create removePathForcibly
+          where
+            create = do
+              tmp <- getTemporaryDirectory
+              let dir = tmp </> "wpf-static-spa-test"
+              removePathForcibly dir
+              createDirectoryIfMissing True (dir </> "assets")
+              writeFile (dir </> "index.html") "<!doctype html><html><body>SPA</body></html>"
+              writeFile (dir </> "favicon.svg") "<svg/>"
+              writeFile (dir </> "assets" </> "index-abc.js") "console.log('ok')"
+              pure dir
+
+    it "serves static assets, falls back to index.html for SPA routes, and keeps /api routed to Servant" $ \pool ->
+      withStaticDir $ \dir -> do
+        let app' = appWithStaticWithoutLogging (Just dir) cfg pool
+
+        rRoot <- getReq app' "/" []
+        simpleStatus rRoot `shouldBe` status200
+        lookup hContentType (simpleHeaders rRoot) `shouldBe` Just "text/html; charset=utf-8"
+        lookup hCacheControl (simpleHeaders rRoot) `shouldBe` Just "no-cache"
+        simpleBody rRoot `shouldBe` "<!doctype html><html><body>SPA</body></html>"
+
+        rJs <- getReq app' "/assets/index-abc.js" []
+        simpleStatus rJs `shouldBe` status200
+        lookup hContentType (simpleHeaders rJs) `shouldBe` Just "text/javascript; charset=utf-8"
+        lookup hCacheControl (simpleHeaders rJs) `shouldBe` Just "public, max-age=31536000, immutable"
+        simpleBody rJs `shouldBe` "console.log('ok')"
+
+        rFavicon <- getReq app' "/favicon.svg" []
+        simpleStatus rFavicon `shouldBe` status200
+        lookup hContentType (simpleHeaders rFavicon) `shouldBe` Just "image/svg+xml"
+        lookup hCacheControl (simpleHeaders rFavicon) `shouldBe` Just "no-cache"
+
+        -- SPA routes including /assets and /assets/:id fall back to index.html
+        mapM_
+          ( \p -> do
+              r <- getReq app' p []
+              simpleStatus r `shouldBe` status200
+              lookup hContentType (simpleHeaders r) `shouldBe` Just "text/html; charset=utf-8"
+              simpleBody r `shouldBe` "<!doctype html><html><body>SPA</body></html>"
+          )
+          ["/expenses", "/assets", "/assets/550e8400-e29b-41d4-a716-446655440000", "/investor-profile"]
+
+        -- Missing asset files return 404 rather than HTML
+        rMissingAsset <- getReq app' "/assets/missing.js" []
+        simpleStatus rMissingAsset `shouldBe` status404
+
+        -- Path traversal is rejected
+        rTraversal <- getReq app' "/../etc/passwd" []
+        simpleStatus rTraversal `shouldBe` status404
+
+        -- /api endpoints continue to hit Servant and JSON errors
+        rHealth <- getReq app' "/api/health" []
+        simpleStatus rHealth `shouldBe` status200
+        decode (simpleBody rHealth) `shouldBe` Just (object ["status" .= ("ok" :: String)] :: Value)
+
+        rApi404 <- getReq app' "/api/no-such-route" []
+        simpleStatus rApi404 `shouldBe` status404
+        lookup hContentType (simpleHeaders rApi404) `shouldBe` Just "application/json;charset=utf-8"

@@ -1,10 +1,11 @@
--- | Application wiring: request logging, JSON error envelope, session auth.
-module Server (app, appWithoutLogging) where
+-- | Application wiring: request logging, JSON error envelope, session auth,
+-- and optional static SPA serving.
+module Server (app, appWithoutLogging, appWithStatic, appWithStaticWithoutLogging) where
 
 import Data.Text (Text)
 import Data.UUID (UUID)
 import Hasql.Pool (Pool)
-import Network.Wai.Middleware.RequestLogger (logStdoutDev)
+import Network.Wai.Middleware.RequestLogger (logStdout, logStdoutDev)
 import Servant
 
 import Api
@@ -15,9 +16,12 @@ import ExpenseController
 import HoldingController
 import InvestorProfileController
 import NetWorthController
+import NudgeController
 import PreferenceController
 import ProfileController
 import Session (CurrentUser (..), SessionConfig, authHandler)
+import ShoppingController
+import StaticSpa (spaMiddleware)
 
 type FullAPI = DocsAPI :<|> API
 
@@ -25,15 +29,27 @@ fullApi :: Proxy FullAPI
 fullApi = Proxy
 
 app :: SessionConfig -> Pool -> Application
-app cfg pool = logStdoutDev (appWithoutLogging cfg pool)
+app = appWithStatic Nothing
 
 appWithoutLogging :: SessionConfig -> Pool -> Application
-appWithoutLogging cfg pool =
-  jsonErrorMiddleware $
-    serveWithContext
-      fullApi
-      (authHandler pool :. errorFormatters :. EmptyContext)
-      (pure apiSpec :<|> server cfg pool)
+appWithoutLogging = appWithStaticWithoutLogging Nothing
+
+appWithStatic :: Maybe FilePath -> SessionConfig -> Pool -> Application
+appWithStatic mStaticDir cfg pool =
+  logger (appWithStaticWithoutLogging mStaticDir cfg pool)
+  where
+    logger = case mStaticDir of
+      Just _ -> logStdout
+      Nothing -> logStdoutDev
+
+appWithStaticWithoutLogging :: Maybe FilePath -> SessionConfig -> Pool -> Application
+appWithStaticWithoutLogging mStaticDir cfg pool =
+  spaMiddleware mStaticDir $
+    jsonErrorMiddleware $
+      serveWithContext
+        fullApi
+        (authHandler pool :. errorFormatters :. EmptyContext)
+        (pure apiSpec :<|> server cfg pool)
 
 -- | Same order as the @:<|>@ chains in Api. Session-protected handlers get the
 -- 'CurrentUser'; data handlers take its id as the owner.
@@ -49,6 +65,10 @@ server cfg pool =
     :<|> fxServer
     :<|> netWorthServer
     :<|> investorProfileServer
+    :<|> storesServer
+    :<|> productsServer
+    :<|> shoppingListsServer
+    :<|> nudgesServer
   where
     -- Recording information (creating or changing assets, debts, valuations and
     -- expenses) needs an investor profile assessed within the last year. Reads and
@@ -118,3 +138,60 @@ server cfg pool =
     investorProfileServer cu =
       getInvestorProfileHandler pool cu.userId
         :<|> assessInvestorProfileHandler pool cu.userId
+
+    storesServer :: CurrentUser -> Server StoresAPI
+    storesServer cu =
+      listStoresHandler pool o
+        :<|> (\r -> gate o >> createStoreHandler pool o r)
+        :<|> getStoreHandler pool o
+        :<|> (\i r -> gate o >> updateStoreHandler pool o i r)
+        :<|> (\i r -> gate o >> patchStoreHandler pool o i r)
+        :<|> deleteStoreHandler pool o
+      where
+        o = cu.userId
+
+    productsServer :: CurrentUser -> Server ProductsAPI
+    productsServer cu =
+      listProductsHandler pool o
+        :<|> (\r -> gate o >> createProductHandler pool o r)
+        :<|> getProductHandler pool o
+        :<|> (\i r -> gate o >> updateProductHandler pool o i r)
+        :<|> (\i r -> gate o >> patchProductHandler pool o i r)
+        :<|> deleteProductHandler pool o
+        :<|> productPricesHandler pool o
+      where
+        o = cu.userId
+
+    shoppingListsServer :: CurrentUser -> Server ShoppingListsAPI
+    shoppingListsServer cu =
+      listShoppingListsHandler pool o
+        :<|> (\r -> gate o >> createShoppingListHandler pool o r)
+        :<|> getShoppingListHandler pool o
+        :<|> (\i r -> gate o >> updateShoppingListHandler pool o i r)
+        :<|> (\i r -> gate o >> patchShoppingListHandler pool o i r)
+        :<|> deleteShoppingListHandler pool o
+        :<|> (\i -> gate o >> completeShoppingListHandler pool o i)
+        :<|> (\i -> gate o >> reopenShoppingListHandler pool o i)
+        :<|> shoppingListItemsServer cu
+      where
+        o = cu.userId
+
+    shoppingListItemsServer :: CurrentUser -> UUID -> Server ShoppingListItemsAPI
+    shoppingListItemsServer cu lid =
+      (\r -> gate o >> createShoppingItemHandler pool o lid r)
+        :<|> (\iid r -> gate o >> updateShoppingItemHandler pool o lid iid r)
+        :<|> (\iid r -> gate o >> patchShoppingItemHandler pool o lid iid r)
+        :<|> deleteShoppingItemHandler pool o lid
+      where
+        o = cu.userId
+
+    -- Behavioral nudges & savings goal are ungated (like profile & preferences).
+    nudgesServer :: CurrentUser -> Server NudgesAPI
+    nudgesServer cu =
+      getDashboardHandler pool o
+        :<|> upsertGoalHandler pool o
+        :<|> analyzeNudgesHandler pool o
+        :<|> listHistoryHandler pool o
+        :<|> resolveNudgeHandler pool o
+      where
+        o = cu.userId

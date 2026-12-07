@@ -32,6 +32,8 @@ dependencies:
 - containers
 - cookie
 - crypton
+- directory
+- filepath
 - hasql
 - hasql-pool
 - hasql-transaction

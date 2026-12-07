@@ -1,7 +1,9 @@
 -- | Queries for expenses, always scoped to the owner (user_id).
-module ExpenseRepo (listExpenses, findExpense, insertExpense, updateExpense, deleteExpense) where
+module ExpenseRepo (listExpenses, findExpense, findExpenseShoppingListMap, insertExpense, updateExpense, deleteExpense) where
 
 import Data.Functor.Contravariant ((>$<))
+import qualified Data.Map.Strict as Map
+import Data.Maybe (mapMaybe)
 import Data.Text (Text)
 import Data.Time (Day)
 import Data.UUID (UUID)
@@ -29,6 +31,16 @@ findExpense owner eid pool =
     where_ (e.userId ==. lit owner &&. e.expenseId ==. lit eid)
     pure e
 
+-- | Map from expenseId -> shoppingListId for expenses linked to a user's shopping lists.
+findExpenseShoppingListMap :: Text -> Pool -> IO (Either UsageError (Map.Map UUID UUID))
+findExpenseShoppingListMap owner pool =
+  fmap (Map.fromList . mapMaybe (\(lid, mEid) -> fmap (\eid -> (eid, lid)) mEid))
+    <$> ( use pool . statement () . run . select $ do
+            l <- each shoppingListSchema
+            where_ (l.userId ==. lit owner)
+            pure (l.shoppingListId, l.expenseId)
+        )
+
 insertExpense :: Expense Result -> Pool -> IO (Either UsageError [Expense Result])
 insertExpense expense pool =
   use pool . statement () . run $
@@ -47,6 +59,7 @@ updateExpense owner eid new pool =
               { expenseId = row.expenseId,
                 userId = row.userId,
                 date = lit new.date,
+                spentTime = lit new.spentTime,
                 amount = lit new.amount,
                 currency = lit new.currency,
                 category = lit new.category,

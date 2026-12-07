@@ -1,0 +1,10 @@
+# Explicitly list what Cloud Build should skip (instead of inheriting .gitignore,
+# which ignores the staged public/ directory containing the built React SPA).
+/.gcloudignore
+/.git/
+/.gitignore
+/.stack-work/
+/dist-newstyle/
+/*.cabal
+/application.conf
+.DS_Store

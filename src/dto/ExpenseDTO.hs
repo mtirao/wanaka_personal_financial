@@ -20,10 +20,12 @@ expenseCategories =
 data ExpenseDTO = ExpenseDTO
   { key :: UUID,
     date :: Day,
+    spentTime :: Maybe Text,
     amount :: Scientific,
     currency :: Text,
     category :: Text,
     description :: Maybe Text,
+    shoppingListId :: Maybe UUID,
     createdAt :: UTCTime,
     updatedAt :: UTCTime
   }
@@ -36,6 +38,7 @@ instance ToSchema ExpenseDTO where declareNamedSchema = genericDeclareNamedSchem
 -- | Body for create and update (update replaces every field).
 data ExpenseRequest = ExpenseRequest
   { date :: Day,
+    spentTime :: Maybe Text,
     amount :: Scientific,
     currency :: Text,
     category :: Text,
@@ -43,13 +46,22 @@ data ExpenseRequest = ExpenseRequest
   }
   deriving stock (Eq, Show, Generic)
 
-instance FromJSON ExpenseRequest where parseJSON = genericParseJSON jsonOptions
+instance FromJSON ExpenseRequest where
+  parseJSON = withObject "ExpenseRequest" $ \o ->
+    ExpenseRequest
+      <$> o .: "date"
+      <*> o .:? "spentTime"
+      <*> o .: "amount"
+      <*> o .: "currency"
+      <*> o .: "category"
+      <*> o .:? "description"
 
 instance ToSchema ExpenseRequest where declareNamedSchema = genericDeclareNamedSchema schemaOptions
 
--- | PATCH body: only the fields present change (@description: null@ clears it).
+-- | PATCH body: only the fields present change (@description: null@ / @spentTime: null@ clears).
 data PatchExpenseRequest = PatchExpenseRequest
   { date :: Maybe Day,
+    spentTime :: Maybe (Maybe Text),
     amount :: Maybe Scientific,
     currency :: Maybe Text,
     category :: Maybe Text,
@@ -61,6 +73,7 @@ instance FromJSON PatchExpenseRequest where
   parseJSON = withObject "PatchExpenseRequest" $ \o ->
     PatchExpenseRequest
       <$> o .:? "date"
+      <*> o .:! "spentTime"
       <*> o .:? "amount"
       <*> o .:? "currency"
       <*> o .:? "category"

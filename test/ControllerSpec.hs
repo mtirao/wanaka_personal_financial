@@ -183,6 +183,7 @@ spec = describe "Controller pure logic" $ do
     let validExp =
           ExpenseRequest
             { date = today,
+              spentTime = Just "20:15",
               amount = 42.50,
               currency = "USD",
               category = "groceries",
@@ -192,21 +193,23 @@ spec = describe "Controller pure logic" $ do
     it "accepts valid ExpenseRequest" $ do
       catMaybes (expenseChecks today validExp) `shouldBe` []
 
-    it "rejects zero/negative/huge/3-decimal amounts, bad currency, bad category, future date, long description" $ do
+    it "rejects zero/negative/huge/3-decimal amounts, bad currency, bad category, future date, bad spentTime, long description" $ do
       map fst (catMaybes (expenseChecks today validExp {amount = 0})) `shouldBe` ["amount"]
       map fst (catMaybes (expenseChecks today validExp {amount = -1})) `shouldBe` ["amount"]
       map fst (catMaybes (expenseChecks today validExp {amount = 1e12 + 1})) `shouldBe` ["amount"]
       map fst (catMaybes (expenseChecks today validExp {amount = 1.234})) `shouldBe` ["amount"]
+      map fst (catMaybes (expenseChecks today validExp {spentTime = Just "25:00"})) `shouldBe` ["spentTime"]
       let badAll =
             ExpenseRequest
               { date = fromGregorian 2026 12 8,
+                spentTime = Just "bad",
                 amount = 0,
                 currency = "us",
                 category = "yacht",
                 description = Just (T.replicate 121 "d")
               }
       map fst (catMaybes (expenseChecks today badAll))
-        `shouldBe` ["amount", "currency", "category", "date", "description"]
+        `shouldBe` ["amount", "currency", "category", "date", "spentTime", "description"]
 
     it "normalizes blank/padded description in fromRequest and maps back with toExpenseDTO" $ do
       let row1 = fromRequest aid "u1" validExp t0 t1

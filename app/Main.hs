@@ -2,8 +2,10 @@ module Main where
 
 import Control.Exception (bracket_)
 import qualified Data.ByteString.Lazy.Char8 as BL
+import Data.Char (toLower)
 import qualified Data.Configurator as C
 import qualified Data.Configurator.Types as C
+import Data.Maybe (fromMaybe)
 import Data.Text (Text, pack)
 import qualified Data.Text as T
 import qualified Data.Text.IO as TIO
@@ -23,7 +25,7 @@ import Text.Read (readMaybe)
 import ApiDocs (apiSpecJson)
 import DbError (DbFailure (..), classifyDbError)
 import Password (hashPassword)
-import Server (app)
+import Server (appWithStatic)
 import Session (SessionConfig (..))
 import Tables (User (..))
 import UserRepo (insertUser, setPasswordHash)
@@ -34,28 +36,99 @@ data DbConfig = DbConfig
   , dbPassword :: String
   , dbHost :: String
   , dbPort :: Int
+  , dbSslMode :: Maybe String
   }
 
-makeDbConfig :: C.Config -> IO (Maybe DbConfig)
-makeDbConfig conf = do
-  dbConfname <- C.lookup conf "database.name" :: IO (Maybe String)
+lookupNonEmptyEnv :: String -> IO (Maybe String)
+lookupNonEmptyEnv key = do
+  val <- lookupEnv key
+  pure $ case val of
+    Just s | not (null s) -> Just s
+    _ -> Nothing
+
+parseBool :: String -> Maybe Bool
+parseBool s = case map toLower s of
+  "true" -> Just True
+  "1" -> Just True
+  "yes" -> Just True
+  "false" -> Just False
+  "0" -> Just False
+  "no" -> Just False
+  _ -> Nothing
+
+formatLibpqConnString :: DbConfig -> Text
+formatLibpqConnString conf =
+  pack . unwords $
+    [ kv "host" (dbHost conf)
+    , kv "port" (show (dbPort conf))
+    , kv "user" (dbUser conf)
+    , kv "password" (dbPassword conf)
+    , kv "dbname" (dbName conf)
+    ]
+      ++ maybe [] (\m -> [kv "sslmode" m]) (dbSslMode conf)
+ where
+  -- libpq keyword/value string; values are quoted so an empty password parses
+  kv k v = k ++ "='" ++ concatMap esc v ++ "'"
+  esc c = if c == '\\' || c == '\'' then ['\\', c] else [c]
+
+makeDbConfigFromConf :: C.Config -> IO (Maybe DbConfig)
+makeDbConfigFromConf conf = do
+  dbConfName <- C.lookup conf "database.name" :: IO (Maybe String)
   dbConfUser <- C.lookup conf "database.user" :: IO (Maybe String)
   dbConfPassword <- C.lookup conf "database.password" :: IO (Maybe String)
   dbConfHost <- C.lookup conf "database.host" :: IO (Maybe String)
   dbConfPort <- C.lookup conf "database.port" :: IO (Maybe Int)
+  confSsl <- C.lookup conf "database.sslmode" :: IO (Maybe String)
+  envSsl <- lookupNonEmptyEnv "DB_SSLMODE"
+  let ssl = case envSsl of
+        Just s -> Just s
+        Nothing -> confSsl
   return $
     DbConfig
-      <$> dbConfname
+      <$> dbConfName
       <*> dbConfUser
       <*> dbConfPassword
       <*> dbConfHost
       <*> dbConfPort
+      <*> Just ssl
+
+makeDbConfigFromEnv :: IO (Maybe DbConfig)
+makeDbConfigFromEnv =
+  lookupNonEmptyEnv "DB_HOST" >>= \case
+    Nothing -> pure Nothing
+    Just host -> do
+      name <- fromMaybe "postgres" <$> lookupNonEmptyEnv "DB_NAME"
+      user <- fromMaybe "postgres" <$> lookupNonEmptyEnv "DB_USER"
+      password <- fromMaybe "" <$> lookupEnv "DB_PASSWORD"
+      port <- fromMaybe 5432 . (>>= readMaybe) <$> lookupNonEmptyEnv "DB_PORT"
+      ssl <- fromMaybe "require" <$> lookupNonEmptyEnv "DB_SSLMODE"
+      pure . Just $
+        DbConfig
+          { dbName = name
+          , dbUser = user
+          , dbPassword = password
+          , dbHost = host
+          , dbPort = port
+          , dbSslMode = Just ssl
+          }
+
+resolveConnString :: C.Config -> IO (Maybe Text)
+resolveConnString conf =
+  lookupNonEmptyEnv "DATABASE_URL" >>= \case
+    Just url -> pure (Just (pack url))
+    Nothing ->
+      makeDbConfigFromEnv >>= \case
+        Just envDb -> pure (Just (formatLibpqConnString envDb))
+        Nothing -> fmap formatLibpqConnString <$> makeDbConfigFromConf conf
 
 makeSessionConfig :: C.Config -> IO SessionConfig
 makeSessionConfig conf = do
-  minutes <- C.lookupDefault (60 :: Int) conf "session.ttl_minutes"
-  days <- C.lookupDefault (30 :: Int) conf "session.remember_days"
-  secure <- C.lookupDefault False conf "session.secure_cookie"
+  confMinutes <- C.lookupDefault (60 :: Int) conf "session.ttl_minutes"
+  confDays <- C.lookupDefault (30 :: Int) conf "session.remember_days"
+  confSecure <- C.lookupDefault False conf "session.secure_cookie"
+  minutes <- fromMaybe confMinutes . (>>= readMaybe) <$> lookupNonEmptyEnv "SESSION_TTL_MINUTES"
+  days <- fromMaybe confDays . (>>= readMaybe) <$> lookupNonEmptyEnv "SESSION_REMEMBER_DAYS"
+  secure <- fromMaybe confSecure . (>>= parseBool) <$> lookupNonEmptyEnv "SESSION_SECURE_COOKIE"
   pure
     SessionConfig
       { ttl = fromIntegral (minutes * 60)
@@ -79,33 +152,27 @@ main =
         , "  wanaka-personal-financial user password <username> change a user's password"
         ]
 
+-- | Optional so containerized deployments can configure everything via env vars.
 loadConfig :: IO C.Config
-loadConfig = C.load [C.Required "application.conf"]
+loadConfig = C.load [C.Optional "application.conf"]
 
-{- | A hasql pool for application.conf's database. Connections are opened
-lazily on first use, so the server starts without Postgres.
+{- | A hasql pool configured from DATABASE_URL, DB_* env vars, or application.conf.
+Connections are opened lazily on first use, so the server starts without Postgres.
 -}
 acquirePool :: C.Config -> IO P.Pool
 acquirePool loadedConf =
-  makeDbConfig loadedConf >>= \case
-    Nothing -> die "Error loading configuration: application.conf needs database { name user password host port }"
-    Just conf -> do
-      -- libpq keyword/value string; values are quoted so an empty password parses
-      let kv k v = k ++ "='" ++ concatMap esc v ++ "'"
-          esc c = if c == '\\' || c == '\'' then ['\\', c] else [c]
-          connString =
-            pack $
-              unwords
-                [ kv "host" (dbHost conf)
-                , kv "port" (show (dbPort conf))
-                , kv "user" (dbUser conf)
-                , kv "password" (dbPassword conf)
-                , kv "dbname" (dbName conf)
-                ]
+  resolveConnString loadedConf >>= \case
+    Nothing ->
+      die
+        "Error loading configuration: set DATABASE_URL, DB_HOST/DB_USER/DB_PASSWORD/DB_NAME, or provide application.conf with database { name user password host port }"
+    Just connString -> do
+      confPoolSize <- C.lookupDefault (10 :: Int) loadedConf "database.pool_size"
+      envPoolSize <- (>>= readMaybe) <$> lookupNonEmptyEnv "DB_POOL_SIZE"
+      let poolSize = max 1 (fromMaybe confPoolSize envPoolSize)
           connSettings = Setting.connection (ConnSetting.string connString)
       P.acquire $
         PoolConfig.settings
-          [ PoolConfig.size 10
+          [ PoolConfig.size poolSize
           , PoolConfig.acquisitionTimeout 60
           , PoolConfig.agingTimeout 60
           , PoolConfig.idlenessTimeout 60
@@ -124,10 +191,18 @@ runServer = do
   pool <- acquirePool loadedConf
   sessionConf <- makeSessionConfig loadedConf
   confPort <- C.lookupDefault (4000 :: Int) loadedConf "server.port"
-  -- PORT overrides server.port (e.g. a second instance for tests)
-  port <- maybe confPort id . (>>= readMaybe) <$> lookupEnv "PORT"
-  putStrLn ("Starting wanaka-personal-financial-backend on port " ++ show port)
-  run port (app sessionConf pool)
+  confStaticDir <- C.lookup loadedConf "server.static_dir" :: IO (Maybe FilePath)
+  -- PORT and STATIC_DIR override application.conf (e.g. Cloud Run sets PORT=8080)
+  port <- fromMaybe confPort . (>>= readMaybe) <$> lookupNonEmptyEnv "PORT"
+  envStaticDir <- lookupNonEmptyEnv "STATIC_DIR"
+  let staticDir = case envStaticDir of
+        Just d -> Just d
+        Nothing -> confStaticDir
+  putStrLn $
+    "Starting wanaka-personal-financial-backend on port "
+      ++ show port
+      ++ maybe "" (\d -> " (serving SPA from " ++ d ++ ")") staticDir
+  run port (appWithStatic staticDir sessionConf pool)
 
 -- ------------------------------------------------------------- user admin
 

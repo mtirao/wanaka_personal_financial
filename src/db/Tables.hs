@@ -19,6 +19,18 @@ module Tables
     profileSchema,
     InvestorProfile (..),
     investorProfileSchema,
+    Store (..),
+    storeSchema,
+    Product (..),
+    productSchema,
+    ShoppingList (..),
+    shoppingListSchema,
+    ShoppingListItem (..),
+    shoppingListItemSchema,
+    NudgeGoal (..),
+    nudgeGoalSchema,
+    NudgeLog (..),
+    nudgeLogSchema,
   )
 where
 
@@ -98,6 +110,7 @@ data Expense f = Expense
   { expenseId :: Column f UUID,
     userId :: Column f Text,
     date :: Column f Day,
+    spentTime :: Column f (Maybe Text),
     amount :: Column f Scientific,
     currency :: Column f Text,
     category :: Column f Text,
@@ -119,6 +132,7 @@ expenseSchema =
           { expenseId = "id",
             userId = "user_id",
             date = "date",
+            spentTime = "spent_time",
             amount = "amount",
             currency = "currency",
             category = "category",
@@ -286,5 +300,241 @@ investorProfileSchema =
             cashPct = "cash_pct",
             createdAt = "created_at",
             updatedAt = "updated_at"
+          }
+    }
+
+-- | A store where the user shops (optional coordinates from Apple MapKit).
+data Store f = Store
+  { storeId :: Column f UUID,
+    userId :: Column f Text,
+    name :: Column f Text,
+    address :: Column f (Maybe Text),
+    latitude :: Column f (Maybe Double),
+    longitude :: Column f (Maybe Double),
+    createdAt :: Column f UTCTime,
+    updatedAt :: Column f UTCTime
+  }
+  deriving stock (Generic)
+  deriving anyclass (Rel8able)
+
+deriving stock instance (f ~ Result) => Show (Store f)
+
+storeSchema :: TableSchema (Store Name)
+storeSchema =
+  TableSchema
+    { name = "stores",
+      columns =
+        Store
+          { storeId = "id",
+            userId = "user_id",
+            name = "name",
+            address = "address",
+            latitude = "latitude",
+            longitude = "longitude",
+            createdAt = "created_at",
+            updatedAt = "updated_at"
+          }
+    }
+
+-- | A reusable product in the user's catalog (brand/mark/provider + presentation).
+data Product f = Product
+  { productId :: Column f UUID,
+    userId :: Column f Text,
+    name :: Column f Text,
+    brand :: Column f (Maybe Text),
+    presentation :: Column f (Maybe Text),
+    defaultUnit :: Column f Text,
+    createdAt :: Column f UTCTime,
+    updatedAt :: Column f UTCTime
+  }
+  deriving stock (Generic)
+  deriving anyclass (Rel8able)
+
+deriving stock instance (f ~ Result) => Show (Product f)
+
+productSchema :: TableSchema (Product Name)
+productSchema =
+  TableSchema
+    { name = "products",
+      columns =
+        Product
+          { productId = "id",
+            userId = "user_id",
+            name = "name",
+            brand = "brand",
+            presentation = "presentation",
+            defaultUnit = "default_unit",
+            createdAt = "created_at",
+            updatedAt = "updated_at"
+          }
+    }
+
+-- | A shopping list for a specific store; completing it links an Expense.
+data ShoppingList f = ShoppingList
+  { shoppingListId :: Column f UUID,
+    userId :: Column f Text,
+    storeId :: Column f UUID,
+    title :: Column f (Maybe Text),
+    shoppingDate :: Column f Day,
+    currency :: Column f Text,
+    category :: Column f Text,
+    status :: Column f Text,
+    expenseId :: Column f (Maybe UUID),
+    notes :: Column f (Maybe Text),
+    createdAt :: Column f UTCTime,
+    updatedAt :: Column f UTCTime,
+    completedAt :: Column f (Maybe UTCTime)
+  }
+  deriving stock (Generic)
+  deriving anyclass (Rel8able)
+
+deriving stock instance (f ~ Result) => Show (ShoppingList f)
+
+shoppingListSchema :: TableSchema (ShoppingList Name)
+shoppingListSchema =
+  TableSchema
+    { name = "shopping_lists",
+      columns =
+        ShoppingList
+          { shoppingListId = "id",
+            userId = "user_id",
+            storeId = "store_id",
+            title = "title",
+            shoppingDate = "shopping_date",
+            currency = "currency",
+            category = "category",
+            status = "status",
+            expenseId = "expense_id",
+            notes = "notes",
+            createdAt = "created_at",
+            updatedAt = "updated_at",
+            completedAt = "completed_at"
+          }
+    }
+
+-- | A product line item inside a shopping list.
+data ShoppingListItem f = ShoppingListItem
+  { itemId :: Column f UUID,
+    shoppingListId :: Column f UUID,
+    productId :: Column f UUID,
+    unit :: Column f Text,
+    quantity :: Column f Scientific,
+    unitPrice :: Column f (Maybe Scientific),
+    totalPrice :: Column f (Maybe Scientific),
+    purchased :: Column f Bool,
+    notes :: Column f (Maybe Text),
+    position :: Column f Int32,
+    createdAt :: Column f UTCTime,
+    updatedAt :: Column f UTCTime
+  }
+  deriving stock (Generic)
+  deriving anyclass (Rel8able)
+
+deriving stock instance (f ~ Result) => Show (ShoppingListItem f)
+
+shoppingListItemSchema :: TableSchema (ShoppingListItem Name)
+shoppingListItemSchema =
+  TableSchema
+    { name = "shopping_list_items",
+      columns =
+        ShoppingListItem
+          { itemId = "id",
+            shoppingListId = "shopping_list_id",
+            productId = "product_id",
+            unit = "unit",
+            quantity = "quantity",
+            unitPrice = "unit_price",
+            totalPrice = "total_price",
+            purchased = "purchased",
+            notes = "notes",
+            position = "position",
+            createdAt = "created_at",
+            updatedAt = "updated_at"
+          }
+    }
+
+-- | Per-user North Star savings goal, rescued cash total, and behavioral nudge settings.
+data NudgeGoal f = NudgeGoal
+  { userId :: Column f Text,
+    goalName :: Column f Text,
+    targetAmount :: Column f Scientific,
+    currentAmount :: Column f Scientific,
+    rescuedCashTotal :: Column f Scientific,
+    currency :: Column f Text,
+    targetCategories :: Column f Text,
+    notificationsEnabled :: Column f Bool,
+    createdAt :: Column f UTCTime,
+    updatedAt :: Column f UTCTime
+  }
+  deriving stock (Generic)
+  deriving anyclass (Rel8able)
+
+deriving stock instance (f ~ Result) => Show (NudgeGoal f)
+
+nudgeGoalSchema :: TableSchema (NudgeGoal Name)
+nudgeGoalSchema =
+  TableSchema
+    { name = "nudge_goals",
+      columns =
+        NudgeGoal
+          { userId = "user_id",
+            goalName = "goal_name",
+            targetAmount = "target_amount",
+            currentAmount = "current_amount",
+            rescuedCashTotal = "rescued_cash_total",
+            currency = "currency",
+            targetCategories = "target_categories",
+            notificationsEnabled = "notifications_enabled",
+            createdAt = "created_at",
+            updatedAt = "updated_at"
+          }
+    }
+
+-- | A generated predictive behavioral nudge and its resolution outcome.
+data NudgeLog f = NudgeLog
+  { nudgeId :: Column f UUID,
+    userId :: Column f Text,
+    criticalDay :: Column f Text,
+    criticalCategory :: Column f Text,
+    criticalHour :: Column f Int32,
+    triggerDay :: Column f Text,
+    triggerHour :: Column f Int32,
+    triggerMinute :: Column f Int32,
+    vulnerabilityScore :: Column f Scientific,
+    nudgeMessage :: Column f Text,
+    estimatedSaved :: Column f Scientific,
+    currency :: Column f Text,
+    outcome :: Column f Text,
+    actualSaved :: Column f (Maybe Scientific),
+    createdAt :: Column f UTCTime,
+    resolvedAt :: Column f (Maybe UTCTime)
+  }
+  deriving stock (Generic)
+  deriving anyclass (Rel8able)
+
+deriving stock instance (f ~ Result) => Show (NudgeLog f)
+
+nudgeLogSchema :: TableSchema (NudgeLog Name)
+nudgeLogSchema =
+  TableSchema
+    { name = "nudges_log",
+      columns =
+        NudgeLog
+          { nudgeId = "id",
+            userId = "user_id",
+            criticalDay = "critical_day",
+            criticalCategory = "critical_category",
+            criticalHour = "critical_hour",
+            triggerDay = "trigger_day",
+            triggerHour = "trigger_hour",
+            triggerMinute = "trigger_minute",
+            vulnerabilityScore = "vulnerability_score",
+            nudgeMessage = "nudge_message",
+            estimatedSaved = "estimated_saved",
+            currency = "currency",
+            outcome = "outcome",
+            actualSaved = "actual_saved",
+            createdAt = "created_at",
+            resolvedAt = "resolved_at"
           }
     }

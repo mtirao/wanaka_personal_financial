@@ -15,6 +15,11 @@ module Api
     NetWorthAPI,
     HealthAPI,
     InvestorProfileAPI,
+    StoresAPI,
+    ProductsAPI,
+    ShoppingListsAPI,
+    ShoppingListItemsAPI,
+    NudgesAPI,
     Health (..),
     api,
   )
@@ -35,9 +40,11 @@ import FxDTO (FxRates)
 import HoldingDTO
 import InvestorProfileDTO (AssessmentRequest, InvestorProfileDTO)
 import NetWorthDTO (NetWorthSummary)
+import NudgeDTO
 import PreferencesDTO (PatchPreferencesRequest, Preferences)
 import ProfileDTO (ProfileDTO)
 import Session (SessionAuth)
+import ShoppingDTO
 
 -- | Sign-in (sets the @wanaka_session@ cookie), sign-out (clears it), current user.
 type AuthAPI =
@@ -100,6 +107,56 @@ type FxAPI = "rates" :> QueryParam "base" Text :> Get '[JSON] FxRates
 -- | Net-worth summary in @?currency=@ (default USD).
 type NetWorthAPI = QueryParam "currency" Text :> Get '[JSON] NetWorthSummary
 
+-- | Stores where the user shops (optional coordinates from Apple MapKit).
+type StoresAPI =
+  Get '[JSON] [StoreDTO]
+    :<|> ReqBody '[JSON] StoreRequest :> PostCreated '[JSON] StoreDTO
+    :<|> Capture "id" UUID :> Get '[JSON] StoreDTO
+    :<|> Capture "id" UUID :> ReqBody '[JSON] StoreRequest :> Put '[JSON] StoreDTO
+    :<|> Capture "id" UUID :> ReqBody '[JSON] PatchStoreRequest :> Patch '[JSON] StoreDTO
+    :<|> Capture "id" UUID :> DeleteNoContent
+
+-- | Reusable product catalog + cross-store price comparison.
+type ProductsAPI =
+  QueryParam "q" Text :> Get '[JSON] [ProductDTO]
+    :<|> ReqBody '[JSON] ProductRequest :> PostCreated '[JSON] ProductDTO
+    :<|> Capture "id" UUID :> Get '[JSON] ProductDTO
+    :<|> Capture "id" UUID :> ReqBody '[JSON] ProductRequest :> Put '[JSON] ProductDTO
+    :<|> Capture "id" UUID :> ReqBody '[JSON] PatchProductRequest :> Patch '[JSON] ProductDTO
+    :<|> Capture "id" UUID :> DeleteNoContent
+    :<|> Capture "id" UUID :> "prices" :> QueryParam "currency" Text :> Get '[JSON] ProductPriceComparisonDTO
+
+-- | Shopping lists tied to a store; completing a list creates/syncs an Expense.
+type ShoppingListsAPI =
+  QueryParam "status" ShoppingListStatus
+    :> QueryParam "storeId" UUID
+    :> QueryParam "from" Day
+    :> QueryParam "to" Day
+    :> Get '[JSON] [ShoppingListSummaryDTO]
+    :<|> ReqBody '[JSON] CreateShoppingListRequest :> PostCreated '[JSON] ShoppingListDetailDTO
+    :<|> Capture "id" UUID :> Get '[JSON] ShoppingListDetailDTO
+    :<|> Capture "id" UUID :> ReqBody '[JSON] UpdateShoppingListRequest :> Put '[JSON] ShoppingListDetailDTO
+    :<|> Capture "id" UUID :> ReqBody '[JSON] PatchShoppingListRequest :> Patch '[JSON] ShoppingListDetailDTO
+    :<|> Capture "id" UUID :> QueryParam "deleteExpense" Bool :> DeleteNoContent
+    :<|> Capture "id" UUID :> "complete" :> Post '[JSON] ShoppingListDetailDTO
+    :<|> Capture "id" UUID :> "reopen" :> Post '[JSON] ShoppingListDetailDTO
+    :<|> Capture "id" UUID :> "items" :> ShoppingListItemsAPI
+
+-- | Items inside a shopping list.
+type ShoppingListItemsAPI =
+  ReqBody '[JSON] CreateShoppingItemRequest :> PostCreated '[JSON] ShoppingListItemDTO
+    :<|> Capture "itemId" UUID :> ReqBody '[JSON] UpdateShoppingItemRequest :> Put '[JSON] ShoppingListItemDTO
+    :<|> Capture "itemId" UUID :> ReqBody '[JSON] PatchShoppingItemRequest :> Patch '[JSON] ShoppingListItemDTO
+    :<|> Capture "itemId" UUID :> DeleteNoContent
+
+-- | Behavioral spending nudges and North Star savings goal (ungated by investor profile).
+type NudgesAPI =
+  Get '[JSON] NudgeDashboardDTO
+    :<|> "goal" :> ReqBody '[JSON] UpsertNudgeGoalRequest :> Put '[JSON] NudgeGoalDTO
+    :<|> "analyze" :> QueryParam "tzOffsetMinutes" Int :> QueryParam "lookbackDays" Int :> Post '[JSON] NudgePredictionDTO
+    :<|> "history" :> QueryParam "limit" Int :> Get '[JSON] [NudgeLogDTO]
+    :<|> Capture "id" UUID :> "resolve" :> ReqBody '[JSON] ResolveNudgeRequest :> Post '[JSON] NudgeLogDTO
+
 type HealthAPI = Get '[JSON] Health
 
 newtype Health = Health {status :: Text}
@@ -117,6 +174,10 @@ type API =
     :<|> "api" :> "fx" :> SessionAuth :> FxAPI
     :<|> "api" :> "net-worth" :> SessionAuth :> NetWorthAPI
     :<|> "api" :> "investor-profile" :> SessionAuth :> InvestorProfileAPI
+    :<|> "api" :> "stores" :> SessionAuth :> StoresAPI
+    :<|> "api" :> "products" :> SessionAuth :> ProductsAPI
+    :<|> "api" :> "shopping-lists" :> SessionAuth :> ShoppingListsAPI
+    :<|> "api" :> "nudges" :> SessionAuth :> NudgesAPI
 
 api :: Proxy API
 api = Proxy

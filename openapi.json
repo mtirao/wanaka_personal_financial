@@ -177,6 +177,70 @@
                 ],
                 "type": "object"
             },
+            "CreateShoppingItemRequest": {
+                "properties": {
+                    "notes": {
+                        "type": "string"
+                    },
+                    "productId": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "purchased": {
+                        "type": "boolean"
+                    },
+                    "quantity": {
+                        "type": "number"
+                    },
+                    "totalPrice": {
+                        "type": "number"
+                    },
+                    "unit": {
+                        "$ref": "#/components/schemas/PricingUnit"
+                    },
+                    "unitPrice": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "productId",
+                    "quantity"
+                ],
+                "type": "object"
+            },
+            "CreateShoppingListRequest": {
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "items": {
+                        "items": {
+                            "$ref": "#/components/schemas/CreateShoppingItemRequest"
+                        },
+                        "type": "array"
+                    },
+                    "notes": {
+                        "type": "string"
+                    },
+                    "shoppingDate": {
+                        "$ref": "#/components/schemas/Day"
+                    },
+                    "storeId": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "title": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "storeId",
+                    "shoppingDate",
+                    "currency"
+                ],
+                "type": "object"
+            },
             "Day": {
                 "example": "2016-07-22",
                 "format": "date",
@@ -204,6 +268,12 @@
                     },
                     "id": {
                         "$ref": "#/components/schemas/UUID"
+                    },
+                    "shoppingListId": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "spentTime": {
+                        "type": "string"
                     },
                     "updatedAt": {
                         "$ref": "#/components/schemas/UTCTime"
@@ -235,6 +305,9 @@
                         "$ref": "#/components/schemas/Day"
                     },
                     "description": {
+                        "type": "string"
+                    },
+                    "spentTime": {
                         "type": "string"
                     }
                 },
@@ -534,6 +607,283 @@
                 ],
                 "type": "object"
             },
+            "NudgeDashboardDTO": {
+                "properties": {
+                    "goal": {
+                        "$ref": "#/components/schemas/NudgeGoalDTO"
+                    },
+                    "recentNudges": {
+                        "items": {
+                            "$ref": "#/components/schemas/NudgeLogDTO"
+                        },
+                        "type": "array"
+                    },
+                    "stats": {
+                        "$ref": "#/components/schemas/NudgeStatsDTO"
+                    }
+                },
+                "required": [
+                    "stats",
+                    "recentNudges"
+                ],
+                "type": "object"
+            },
+            "NudgeGoalDTO": {
+                "properties": {
+                    "createdAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "currentAmount": {
+                        "type": "number"
+                    },
+                    "goalName": {
+                        "type": "string"
+                    },
+                    "notificationsEnabled": {
+                        "type": "boolean"
+                    },
+                    "progressPct": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "rescuedCashTotal": {
+                        "type": "number"
+                    },
+                    "targetAmount": {
+                        "type": "number"
+                    },
+                    "targetCategories": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "updatedAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    }
+                },
+                "required": [
+                    "goalName",
+                    "targetAmount",
+                    "currentAmount",
+                    "rescuedCashTotal",
+                    "currency",
+                    "targetCategories",
+                    "notificationsEnabled",
+                    "progressPct",
+                    "createdAt",
+                    "updatedAt"
+                ],
+                "type": "object"
+            },
+            "NudgeLogDTO": {
+                "properties": {
+                    "actualSaved": {
+                        "type": "number"
+                    },
+                    "createdAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    },
+                    "criticalCategory": {
+                        "type": "string"
+                    },
+                    "criticalDay": {
+                        "type": "string"
+                    },
+                    "criticalHour": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "estimatedSaved": {
+                        "type": "number"
+                    },
+                    "id": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "nudgeMessage": {
+                        "type": "string"
+                    },
+                    "outcome": {
+                        "type": "string"
+                    },
+                    "resolvedAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    },
+                    "triggerTime": {
+                        "$ref": "#/components/schemas/NudgeTriggerTime"
+                    },
+                    "vulnerabilityScore": {
+                        "format": "double",
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "id",
+                    "criticalDay",
+                    "criticalCategory",
+                    "criticalHour",
+                    "triggerTime",
+                    "vulnerabilityScore",
+                    "nudgeMessage",
+                    "estimatedSaved",
+                    "currency",
+                    "outcome",
+                    "createdAt"
+                ],
+                "type": "object"
+            },
+            "NudgePredictionDTO": {
+                "properties": {
+                    "analyzedExpensesCount": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "averageCriticalHour": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "calculatedAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    },
+                    "criticalCategory": {
+                        "type": "string"
+                    },
+                    "criticalDay": {
+                        "type": "string"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "estimatedSavings": {
+                        "type": "number"
+                    },
+                    "loggedNudgeId": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "missingRates": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "suggestedMessage": {
+                        "type": "string"
+                    },
+                    "topClusters": {
+                        "items": {
+                            "$ref": "#/components/schemas/RiskClusterDTO"
+                        },
+                        "type": "array"
+                    },
+                    "triggerTime": {
+                        "$ref": "#/components/schemas/NudgeTriggerTime"
+                    },
+                    "vulnerabilityScore": {
+                        "format": "double",
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "loggedNudgeId",
+                    "calculatedAt",
+                    "currency",
+                    "analyzedExpensesCount",
+                    "criticalDay",
+                    "criticalCategory",
+                    "averageCriticalHour",
+                    "vulnerabilityScore",
+                    "estimatedSavings",
+                    "triggerTime",
+                    "suggestedMessage",
+                    "topClusters",
+                    "missingRates"
+                ],
+                "type": "object"
+            },
+            "NudgeStatsDTO": {
+                "properties": {
+                    "avoidanceRatePct": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "avoidedCount": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "dismissedCount": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "pendingCount": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "rescuedCashTotal": {
+                        "type": "number"
+                    },
+                    "spentCount": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "totalNudges": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "totalNudges",
+                    "pendingCount",
+                    "avoidedCount",
+                    "spentCount",
+                    "dismissedCount",
+                    "avoidanceRatePct",
+                    "rescuedCashTotal",
+                    "currency"
+                ],
+                "type": "object"
+            },
+            "NudgeTriggerTime": {
+                "properties": {
+                    "day": {
+                        "type": "string"
+                    },
+                    "hour": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "minute": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "day",
+                    "hour",
+                    "minute"
+                ],
+                "type": "object"
+            },
             "PatchAssetRequest": {
                 "properties": {
                     "category": {
@@ -564,6 +914,9 @@
                     },
                     "description": {
                         "type": "string"
+                    },
+                    "spentTime": {
+                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -571,6 +924,88 @@
             "PatchPreferencesRequest": {
                 "properties": {
                     "baseCurrency": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PatchProductRequest": {
+                "properties": {
+                    "brand": {
+                        "type": "string"
+                    },
+                    "defaultUnit": {
+                        "$ref": "#/components/schemas/PricingUnit"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "presentation": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PatchShoppingItemRequest": {
+                "properties": {
+                    "notes": {
+                        "type": "string"
+                    },
+                    "purchased": {
+                        "type": "boolean"
+                    },
+                    "quantity": {
+                        "type": "number"
+                    },
+                    "totalPrice": {
+                        "type": "number"
+                    },
+                    "unit": {
+                        "$ref": "#/components/schemas/PricingUnit"
+                    },
+                    "unitPrice": {
+                        "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "PatchShoppingListRequest": {
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": "string"
+                    },
+                    "shoppingDate": {
+                        "$ref": "#/components/schemas/Day"
+                    },
+                    "storeId": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "title": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PatchStoreRequest": {
+                "properties": {
+                    "address": {
+                        "type": "string"
+                    },
+                    "latitude": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "name": {
                         "type": "string"
                     }
                 },
@@ -598,6 +1033,150 @@
                 },
                 "required": [
                     "baseCurrency"
+                ],
+                "type": "object"
+            },
+            "PriceObservationDTO": {
+                "properties": {
+                    "currency": {
+                        "type": "string"
+                    },
+                    "date": {
+                        "$ref": "#/components/schemas/Day"
+                    },
+                    "normalizedUnitPrice": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "quantity": {
+                        "type": "number"
+                    },
+                    "shoppingListId": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "totalPrice": {
+                        "type": "number"
+                    },
+                    "unit": {
+                        "$ref": "#/components/schemas/PricingUnit"
+                    },
+                    "unitPrice": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "shoppingListId",
+                    "date",
+                    "unit",
+                    "quantity",
+                    "unitPrice",
+                    "totalPrice",
+                    "currency",
+                    "normalizedUnitPrice"
+                ],
+                "type": "object"
+            },
+            "PricingUnit": {
+                "enum": [
+                    "unit",
+                    "kg",
+                    "g",
+                    "lb",
+                    "oz"
+                ],
+                "type": "string"
+            },
+            "ProductDTO": {
+                "properties": {
+                    "brand": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    },
+                    "defaultUnit": {
+                        "$ref": "#/components/schemas/PricingUnit"
+                    },
+                    "id": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "presentation": {
+                        "type": "string"
+                    },
+                    "updatedAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "defaultUnit",
+                    "createdAt",
+                    "updatedAt"
+                ],
+                "type": "object"
+            },
+            "ProductPriceComparisonDTO": {
+                "properties": {
+                    "cheapestStoreId": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "fx": {
+                        "$ref": "#/components/schemas/FxInfo"
+                    },
+                    "missingRates": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "normalizedUnit": {
+                        "type": "string"
+                    },
+                    "product": {
+                        "$ref": "#/components/schemas/ProductDTO"
+                    },
+                    "stores": {
+                        "items": {
+                            "$ref": "#/components/schemas/StorePriceSummaryDTO"
+                        },
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "product",
+                    "currency",
+                    "normalizedUnit",
+                    "stores",
+                    "missingRates",
+                    "fx"
+                ],
+                "type": "object"
+            },
+            "ProductRequest": {
+                "properties": {
+                    "brand": {
+                        "type": "string"
+                    },
+                    "defaultUnit": {
+                        "$ref": "#/components/schemas/PricingUnit"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "presentation": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name",
+                    "defaultUnit"
                 ],
                 "type": "object"
             },
@@ -640,6 +1219,60 @@
                 ],
                 "type": "object"
             },
+            "ResolveNudgeRequest": {
+                "properties": {
+                    "actualSaved": {
+                        "type": "number"
+                    },
+                    "outcome": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "outcome"
+                ],
+                "type": "object"
+            },
+            "RiskClusterDTO": {
+                "properties": {
+                    "averageSpent": {
+                        "type": "number"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "day": {
+                        "type": "string"
+                    },
+                    "hour": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "totalSpent": {
+                        "type": "number"
+                    },
+                    "transactionCount": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "vulnerabilityScore": {
+                        "format": "double",
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "day",
+                    "category",
+                    "hour",
+                    "transactionCount",
+                    "totalSpent",
+                    "averageSpent",
+                    "vulnerabilityScore"
+                ],
+                "type": "object"
+            },
             "RiskTier": {
                 "enum": [
                     "conservative",
@@ -675,6 +1308,316 @@
                 ],
                 "type": "object"
             },
+            "ShoppingListDetailDTO": {
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "completedAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    },
+                    "createdAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "expenseId": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "id": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "itemCount": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "items": {
+                        "items": {
+                            "$ref": "#/components/schemas/ShoppingListItemDTO"
+                        },
+                        "type": "array"
+                    },
+                    "notes": {
+                        "type": "string"
+                    },
+                    "purchasedCount": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "shoppingDate": {
+                        "$ref": "#/components/schemas/Day"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/ShoppingListStatus"
+                    },
+                    "store": {
+                        "$ref": "#/components/schemas/StoreDTO"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "totalAmount": {
+                        "type": "number"
+                    },
+                    "updatedAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    }
+                },
+                "required": [
+                    "id",
+                    "store",
+                    "shoppingDate",
+                    "currency",
+                    "category",
+                    "status",
+                    "itemCount",
+                    "purchasedCount",
+                    "totalAmount",
+                    "items",
+                    "createdAt",
+                    "updatedAt"
+                ],
+                "type": "object"
+            },
+            "ShoppingListItemDTO": {
+                "properties": {
+                    "createdAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    },
+                    "id": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "notes": {
+                        "type": "string"
+                    },
+                    "position": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "product": {
+                        "$ref": "#/components/schemas/ProductDTO"
+                    },
+                    "purchased": {
+                        "type": "boolean"
+                    },
+                    "quantity": {
+                        "type": "number"
+                    },
+                    "shoppingListId": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "totalPrice": {
+                        "type": "number"
+                    },
+                    "unit": {
+                        "$ref": "#/components/schemas/PricingUnit"
+                    },
+                    "unitPrice": {
+                        "type": "number"
+                    },
+                    "updatedAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    }
+                },
+                "required": [
+                    "id",
+                    "shoppingListId",
+                    "product",
+                    "unit",
+                    "quantity",
+                    "purchased",
+                    "position",
+                    "createdAt",
+                    "updatedAt"
+                ],
+                "type": "object"
+            },
+            "ShoppingListStatus": {
+                "enum": [
+                    "open",
+                    "completed"
+                ],
+                "type": "string"
+            },
+            "ShoppingListSummaryDTO": {
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "completedAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    },
+                    "createdAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "expenseId": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "id": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "itemCount": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "purchasedCount": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "shoppingDate": {
+                        "$ref": "#/components/schemas/Day"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/ShoppingListStatus"
+                    },
+                    "store": {
+                        "$ref": "#/components/schemas/StoreDTO"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "totalAmount": {
+                        "type": "number"
+                    },
+                    "updatedAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    }
+                },
+                "required": [
+                    "id",
+                    "store",
+                    "shoppingDate",
+                    "currency",
+                    "category",
+                    "status",
+                    "itemCount",
+                    "purchasedCount",
+                    "totalAmount",
+                    "createdAt",
+                    "updatedAt"
+                ],
+                "type": "object"
+            },
+            "StoreDTO": {
+                "properties": {
+                    "address": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    },
+                    "id": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "latitude": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "updatedAt": {
+                        "$ref": "#/components/schemas/UTCTime"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "createdAt",
+                    "updatedAt"
+                ],
+                "type": "object"
+            },
+            "StorePriceSummaryDTO": {
+                "properties": {
+                    "avgNormalizedPrice": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "lastPurchasedAt": {
+                        "$ref": "#/components/schemas/Day"
+                    },
+                    "latestCurrency": {
+                        "type": "string"
+                    },
+                    "latestNormalizedPrice": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "latestUnit": {
+                        "$ref": "#/components/schemas/PricingUnit"
+                    },
+                    "latestUnitPrice": {
+                        "type": "number"
+                    },
+                    "minNormalizedPrice": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "observationCount": {
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "type": "integer"
+                    },
+                    "observations": {
+                        "items": {
+                            "$ref": "#/components/schemas/PriceObservationDTO"
+                        },
+                        "type": "array"
+                    },
+                    "store": {
+                        "$ref": "#/components/schemas/StoreDTO"
+                    }
+                },
+                "required": [
+                    "store",
+                    "latestNormalizedPrice",
+                    "minNormalizedPrice",
+                    "avgNormalizedPrice",
+                    "observationCount",
+                    "lastPurchasedAt",
+                    "latestUnit",
+                    "latestUnitPrice",
+                    "latestCurrency",
+                    "observations"
+                ],
+                "type": "object"
+            },
+            "StoreRequest": {
+                "properties": {
+                    "address": {
+                        "type": "string"
+                    },
+                    "latitude": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name"
+                ],
+                "type": "object"
+            },
             "UTCTime": {
                 "example": "2016-07-22T00:00:00Z",
                 "format": "yyyy-mm-ddThh:MM:ssZ",
@@ -700,6 +1643,94 @@
                 "required": [
                     "name",
                     "category"
+                ],
+                "type": "object"
+            },
+            "UpdateShoppingItemRequest": {
+                "properties": {
+                    "notes": {
+                        "type": "string"
+                    },
+                    "purchased": {
+                        "type": "boolean"
+                    },
+                    "quantity": {
+                        "type": "number"
+                    },
+                    "totalPrice": {
+                        "type": "number"
+                    },
+                    "unit": {
+                        "$ref": "#/components/schemas/PricingUnit"
+                    },
+                    "unitPrice": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "unit",
+                    "quantity",
+                    "purchased"
+                ],
+                "type": "object"
+            },
+            "UpdateShoppingListRequest": {
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": "string"
+                    },
+                    "shoppingDate": {
+                        "$ref": "#/components/schemas/Day"
+                    },
+                    "storeId": {
+                        "$ref": "#/components/schemas/UUID"
+                    },
+                    "title": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "storeId",
+                    "shoppingDate",
+                    "currency",
+                    "category"
+                ],
+                "type": "object"
+            },
+            "UpsertNudgeGoalRequest": {
+                "properties": {
+                    "currency": {
+                        "type": "string"
+                    },
+                    "currentAmount": {
+                        "type": "number"
+                    },
+                    "goalName": {
+                        "type": "string"
+                    },
+                    "notificationsEnabled": {
+                        "type": "boolean"
+                    },
+                    "targetAmount": {
+                        "type": "number"
+                    },
+                    "targetCategories": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "goalName",
+                    "targetAmount",
+                    "currency"
                 ],
                 "type": "object"
             },
@@ -2056,6 +3087,252 @@
                 "summary": "Net-worth summary in ?currency= (default USD)"
             }
         },
+        "/api/nudges": {
+            "get": {
+                "operationId": "getNudgeDashboard",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NudgeDashboardDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Behavioral nudges dashboard (North Star goal, stats, and recent nudges)"
+            }
+        },
+        "/api/nudges/analyze": {
+            "post": {
+                "operationId": "analyzeNudges",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "tzOffsetMinutes",
+                        "required": false,
+                        "schema": {
+                            "maximum": 9223372036854775807,
+                            "minimum": -9223372036854775808,
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "lookbackDays",
+                        "required": false,
+                        "schema": {
+                            "maximum": 9223372036854775807,
+                            "minimum": -9223372036854775808,
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NudgePredictionDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `lookbackDays` or `tzOffsetMinutes`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Run predictive spending-window analysis over recent expenses and log a new nudge"
+            }
+        },
+        "/api/nudges/goal": {
+            "put": {
+                "operationId": "upsertNudgeGoal",
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpsertNudgeGoalRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NudgeGoalDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Create or update the North Star savings goal and monitored spending categories"
+            }
+        },
+        "/api/nudges/history": {
+            "get": {
+                "operationId": "listNudgeHistory",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "required": false,
+                        "schema": {
+                            "maximum": 9223372036854775807,
+                            "minimum": -9223372036854775808,
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/NudgeLogDTO"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `limit`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "List logged behavioral nudges, newest first"
+            }
+        },
+        "/api/nudges/{id}/resolve": {
+            "post": {
+                "operationId": "resolveNudge",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ResolveNudgeRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NudgeLogDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Resolve a pending nudge (avoided, spent, or dismissed) and credit rescued cash when avoided"
+            }
+        },
         "/api/preferences": {
             "get": {
                 "operationId": "getPreferences",
@@ -2175,6 +3452,355 @@
                 "summary": "Replace the user's preferences"
             }
         },
+        "/api/products": {
+            "get": {
+                "operationId": "listProducts",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/ProductDTO"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `q`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "List or search (?q=) the user's product catalog"
+            },
+            "post": {
+                "operationId": "createProduct",
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProductRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProductDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Add a product to the catalog (403 without a current investor profile)"
+            }
+        },
+        "/api/products/{id}": {
+            "delete": {
+                "operationId": "deleteProduct",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": ""
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Delete a product (409 if referenced by shopping lists)"
+            },
+            "get": {
+                "operationId": "getProduct",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProductDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Get one product"
+            },
+            "patch": {
+                "operationId": "patchProduct",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchProductRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProductDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Update some fields of a product (403 without a current investor profile)"
+            },
+            "put": {
+                "operationId": "updateProduct",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProductRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProductDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Replace a product's name, brand, presentation and default unit (403 without a current investor profile)"
+            }
+        },
+        "/api/products/{id}/prices": {
+            "get": {
+                "operationId": "getProductPrices",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "currency",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProductPriceComparisonDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `currency`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Compare historical prices for a product across stores (cheapest first)"
+            }
+        },
         "/api/profile": {
             "get": {
                 "operationId": "getProfile",
@@ -2278,6 +3904,951 @@
                     }
                 ],
                 "summary": "Replace the profile"
+            }
+        },
+        "/api/shopping-lists": {
+            "get": {
+                "operationId": "listShoppingLists",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "required": false,
+                        "schema": {
+                            "enum": [
+                                "open",
+                                "completed"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "storeId",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "from",
+                        "required": false,
+                        "schema": {
+                            "format": "date",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "to",
+                        "required": false,
+                        "schema": {
+                            "format": "date",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/ShoppingListSummaryDTO"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `to` or `from` or `storeId` or `status`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "List shopping lists (optional ?status=, ?storeId=, ?from=, ?to=)"
+            },
+            "post": {
+                "operationId": "createShoppingList",
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateShoppingListRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShoppingListDetailDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Create a shopping list for a store (403 without a current investor profile)"
+            }
+        },
+        "/api/shopping-lists/{id}": {
+            "delete": {
+                "operationId": "deleteShoppingList",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "deleteExpense",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `deleteExpense`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Delete a shopping list (optional ?deleteExpense=true)"
+            },
+            "get": {
+                "operationId": "getShoppingList",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShoppingListDetailDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Get a shopping list with its store and ordered items"
+            },
+            "patch": {
+                "operationId": "patchShoppingList",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchShoppingListRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShoppingListDetailDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Update some header fields of a shopping list (403 without a current investor profile)"
+            },
+            "put": {
+                "operationId": "updateShoppingList",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateShoppingListRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShoppingListDetailDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Replace a shopping list's header fields (403 without a current investor profile)"
+            }
+        },
+        "/api/shopping-lists/{id}/complete": {
+            "post": {
+                "operationId": "completeShoppingList",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShoppingListDetailDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Complete a shopping list and create or update its linked expense (403 without a current investor profile)"
+            }
+        },
+        "/api/shopping-lists/{id}/items": {
+            "post": {
+                "operationId": "createShoppingItem",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateShoppingItemRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShoppingListItemDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Add a product item to a shopping list (403 without a current investor profile)"
+            }
+        },
+        "/api/shopping-lists/{id}/items/{itemId}": {
+            "delete": {
+                "operationId": "deleteShoppingItem",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "itemId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": ""
+                    },
+                    "404": {
+                        "description": "`id` or `itemId` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Remove an item from a shopping list"
+            },
+            "patch": {
+                "operationId": "patchShoppingItem",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "itemId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchShoppingItemRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShoppingListItemDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "404": {
+                        "description": "`id` or `itemId` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Update quantity, prices, purchased state or notes on an item (403 without a current investor profile)"
+            },
+            "put": {
+                "operationId": "updateShoppingItem",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "itemId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateShoppingItemRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShoppingListItemDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "404": {
+                        "description": "`id` or `itemId` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Replace a shopping list item (403 without a current investor profile)"
+            }
+        },
+        "/api/shopping-lists/{id}/reopen": {
+            "post": {
+                "operationId": "reopenShoppingList",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShoppingListDetailDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Reopen a completed shopping list for editing (403 without a current investor profile)"
+            }
+        },
+        "/api/stores": {
+            "get": {
+                "operationId": "listStores",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/StoreDTO"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "List the user's saved stores"
+            },
+            "post": {
+                "operationId": "createStore",
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StoreDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Save a store with address and optional map coordinates (403 without a current investor profile)"
+            }
+        },
+        "/api/stores/{id}": {
+            "delete": {
+                "operationId": "deleteStore",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": ""
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Delete a store (409 if referenced by shopping lists)"
+            },
+            "get": {
+                "operationId": "getStore",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StoreDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Get one store"
+            },
+            "patch": {
+                "operationId": "patchStore",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchStoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StoreDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Update some fields of a store (403 without a current investor profile)"
+            },
+            "put": {
+                "operationId": "updateStore",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json;charset=utf-8": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json;charset=utf-8": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StoreDTO"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Invalid `body`"
+                    },
+                    "404": {
+                        "description": "`id` not found"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        },
+                        "description": "Error response (any 4xx/5xx status)"
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": []
+                    }
+                ],
+                "summary": "Replace a store's details (403 without a current investor profile)"
             }
         },
         "/api/valuations": {

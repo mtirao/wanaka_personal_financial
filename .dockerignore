@@ -1,0 +1,8 @@
+/.git/
+/.gitignore
+/.gcloudignore
+/.stack-work/
+/dist-newstyle/
+/*.cabal
+/application.conf
+.DS_Store

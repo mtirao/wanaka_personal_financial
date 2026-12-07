@@ -1,18 +1,25 @@
-# Copy to application.conf (git-ignored) and fill in.
+# Copy to application.conf (git-ignored) and fill in for local development.
+# In containerized/cloud deployments, application.conf is optional — configure via
+# environment variables instead:
+#   DATABASE_URL (or DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD, DB_SSLMODE)
+#   DB_POOL_SIZE, PORT, STATIC_DIR, SESSION_SECURE_COOKIE, SESSION_TTL_MINUTES, SESSION_REMEMBER_DAYS
 database {
   name = "wanaka_personal_financial"
   user = "postgres-user"
   password = ""
   host = "localhost"
   port = 5432
+  # sslmode = "require"  # required for Supabase / managed Postgres
+  # pool_size = 10       # DB_POOL_SIZE overrides (use 5 on Cloud Run + Supabase Session Pooler)
 }
 
 server {
   port = 4000            # PORT env var overrides
+  # static_dir = "/app/public"  # STATIC_DIR env var overrides; serves the built React SPA
 }
 
 session {
-  ttl_minutes = 60       # sign-in without "remember me": browser-session cookie, server-side expiry
-  remember_days = 30     # sign-in with "remember me": persistent cookie
-  secure_cookie = false  # true in production (HTTPS only)
+  ttl_minutes = 60       # SESSION_TTL_MINUTES overrides
+  remember_days = 30     # SESSION_REMEMBER_DAYS overrides
+  secure_cookie = false  # SESSION_SECURE_COOKIE overrides (true in production / HTTPS)
 }
